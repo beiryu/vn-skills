@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { Command } from 'commander';
 import {
   lunarInfo,
@@ -9,6 +10,7 @@ import {
   holidays,
   tetInfo,
   canChiOfYear,
+  lunarObservancesToICS,
 } from '@vn-skills/core';
 import { failExit, kv, printJson, wantsJson } from '../output.js';
 
@@ -21,10 +23,12 @@ export function registerLunar(program: Command): void {
     .command('from-solar <date>')
     .description('Solar (dd/mm/yyyy or yyyy-mm-dd) -> lunar date with can chi')
     .option('--hour <0-23>', 'birth hour: adds hourCanChi, hourBranch, hourRange')
+    .option('--tz <hours>', 'UTC offset in hours, -12..14 (default 7; some pre-1968 dates use 8)')
     .action((date: string, opts, c: Command) => {
       const d = parseDateInput(date);
       if (!d.ok) failExit(c, d.error);
-      const r = lunarInfo(d.day, d.month, d.year);
+      const tz = opts.tz === undefined ? undefined : Number(opts.tz);
+      const r = lunarInfo(d.day, d.month, d.year, tz);
       if (!r.ok) failExit(c, r.error);
       let hour: { hourCanChi: string; hourBranch: string; hourRange: string } | undefined;
       if (opts.hour !== undefined) {
@@ -34,7 +38,7 @@ export function registerLunar(program: Command): void {
         else hour = { hourCanChi: hi.canChi, hourBranch: hi.branch, hourRange: hi.range };
       }
       const { ok: _ok, ...base } = r;
-      const rest = { ...base, ...hour };
+      const rest = { ...base, ...hour, ...(tz === undefined ? {} : { timeZone: tz }) };
       if (wantsJson(c)) printJson({ ok: true, ...rest });
       else
         process.stdout.write(
@@ -46,6 +50,9 @@ export function registerLunar(program: Command): void {
             ['Month', r.monthCanChi],
             ['Day', r.dayCanChi],
             ['Solar term', r.solarTerm],
+            ...(tz === undefined
+              ? []
+              : ([['Time zone', `UTC${tz >= 0 ? '+' : ''}${tz}`]] as [string, string][])),
             ...(hour
               ? ([['Hour', `${hour.hourCanChi} (${hour.hourRange})`]] as [string, string][])
               : []),
@@ -93,10 +100,12 @@ export function registerLunar(program: Command): void {
     .command('to-solar <date>')
     .description('Lunar dd/mm/yyyy -> solar date')
     .option('--leap', 'the month is the leap (nhuận) month')
+    .option('--tz <hours>', 'UTC offset in hours, -12..14 (default 7; some pre-1968 dates use 8)')
     .action((date: string, opts, c: Command) => {
       const d = parseDateInput(date, { lunar: true });
       if (!d.ok) failExit(c, d.error);
-      const r = lunarToSolar(d.day, d.month, d.year, Boolean(opts.leap));
+      const tz = opts.tz === undefined ? undefined : Number(opts.tz);
+      const r = lunarToSolar(d.day, d.month, d.year, Boolean(opts.leap), tz);
       if (!r.ok) failExit(c, r.error);
       const iso = `${r.year}-${String(r.month).padStart(2, '0')}-${String(r.day).padStart(2, '0')}`;
       if (wantsJson(c))
@@ -104,6 +113,7 @@ export function registerLunar(program: Command): void {
           ok: true,
           lunar: { day: d.day, month: d.month, year: d.year, leap: Boolean(opts.leap) },
           solar: { day: r.day, month: r.month, year: r.year, date: iso },
+          ...(tz === undefined ? {} : { timeZone: tz }),
         });
       else process.stdout.write(`${iso}\n`);
     });
@@ -143,5 +153,29 @@ export function registerLunar(program: Command): void {
       if (!r.ok) failExit(c, r.error);
       if (wantsJson(c)) printJson(r);
       else process.stdout.write(`${r.canChi}\n`);
+    });
+
+  cmd
+    .command('ics')
+    .description('Export mùng 1 and rằm (or other lunar days) of coming months as an .ics calendar')
+    .option('--from <date>', 'start date dd/mm/yyyy or yyyy-mm-dd (default: today, UTC+7)')
+    .option('--months <n>', 'lunar months, 1-36', '12')
+    .option('--days <list>', 'lunar days, comma separated', '1,15')
+    .option('-o, --out <file>', 'write the ICS to a file')
+    .action((o: { from?: string; months: string; days: string; out?: string }, c: Command) => {
+      const r = lunarObservancesToICS({
+        from: o.from,
+        months: Number(o.months),
+        days: o.days.split(',').map((x) => Number(x.trim())),
+      });
+      if (!r.ok) failExit(c, r.error);
+      if (o.out) writeFileSync(o.out, r.ics);
+      if (o.out ? wantsJson(c) : c.optsWithGlobals<{ json?: boolean }>().json === true) {
+        const { ics: _ics, ...rest } = r;
+        return printJson(o.out ? { ...rest, path: o.out } : rest);
+      }
+      if (!o.out) return void process.stdout.write(r.ics);
+      process.stdout.write(`${r.events} events written to ${o.out}\n`);
+      for (const w of r.warnings) process.stdout.write(`warning: ${w}\n`);
     });
 }
