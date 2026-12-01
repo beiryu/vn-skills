@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@vn-skills/core": "workspace:*",
-    "commander": "^15.0.0",
+    "commander": "^15.1.0",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4"
