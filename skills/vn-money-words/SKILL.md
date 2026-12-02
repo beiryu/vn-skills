@@ -39,6 +39,15 @@ English ("bằng chữ tiếng Anh", "in words" on bilingual contracts): `money 
 Plain numbers (not money, e.g. "ba mươi (30) ngày"): `money words 30 --plain` → `ba mươi`. `--plain` cannot be combined
 with `--unit` or `--chan`. MCP: `vn_money_to_words` with `plain: true`.
 
+### Decimals (số thập phân)
+
+`money words 8,5 --plain` → `tám phẩy năm`; `3.14` → `ba phẩy một bốn`; `0,05` → `không phẩy không năm`; `-8.5` → `âm tám phẩy năm`.
+The integer part is read as a cardinal, then `phẩy`, then each fraction digit on its own. Source: Unicode CLDR `common/rbnf/vi.xml`,
+rule set `%spellout-cardinal` (`x.x: << phẩy >>`, `-x: âm >>`; Unicode licence). Strings like `1.200` and `1,200` still mean 1200
+(thousands separator). Numbers in exponent notation (`1e-7`) return `INVALID_AMOUNT`: pass a string. Decimals with `--en` return
+`INVALID_OPTIONS`. Digit limit applies to integer and fraction together. `money words` without `--plain` still rejects fractions.
+Core: `numberToWords('8,5')`; MCP: `vn_money_to_words` with `plain: true`.
+
 ### Ordinals (số thứ tự)
 
 `money words 4 --ordinal` → `thứ tư`; 1 → `thứ nhất`, 2 → `thứ nhì` (`--second hai` → `thứ hai`), other n → `thứ ` + cardinal
@@ -103,7 +112,7 @@ See [references/reading-rules.md](references/reading-rules.md). Summary:
 - `lẻ`/`linh` when tens = 0 and units > 0 inside a group that has hundreds (or is not the leading group).
 - Non-leading groups with hundreds = 0 read `không trăm`; groups that are entirely 0 are skipped.
 - `0` → "không đồng"; negatives get "âm" in front.
-- Inputs: integers only (number, bigint, or string with `.`/`,` thousands separators). Decimals are rejected: VND has no sub-unit.
+- Inputs: integers only (number, bigint, or string with `.`/`,` thousands separators). `moneyToWords` rejects decimals: VND has no sub-unit (only `--plain` reads them).
 
 ## Common mistakes to avoid
 

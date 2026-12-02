@@ -169,6 +169,14 @@
     ],
     "numberToWordsEn": [
       { "input": 1200000, "expected": "one million two hundred thousand" }
+    ],
+    "numberToWordsDecimal": [
+      { "input": 10.5, "expected": "mười phẩy năm" },
+      { "input": "8,5", "expected": "tám phẩy năm" },
+      { "input": 3.14, "expected": "ba phẩy một bốn" },
+      { "input": "0,05", "expected": "không phẩy không năm" },
+      { "input": -8.5, "expected": "âm tám phẩy năm" },
+      { "input": "1,25", "expected": "một phẩy hai năm" }
     ]
   }
 }
