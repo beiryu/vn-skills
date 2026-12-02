@@ -656,7 +656,7 @@ export function createServer(options?: ToolOptions): McpServer {
       title: 'Amount in Vietnamese words',
       annotations: OFFLINE_READ_ONLY,
       description:
-        'Read an integer VND amount in Vietnamese words, e.g. 1200000 -> "một triệu hai trăm nghìn đồng". Also reads plain numbers without a unit with plain: true, e.g. 30 -> "ba mươi". Reads ordinals with ordinal: true, e.g. 4 -> "thứ tư" (second "nhì"/"hai" for 2). Options: thousand "nghìn"/"ngàn", odd "lẻ"/"linh", capitalize, unit, lang "en" for English words (e.g. "one million two hundred thousand dong").',
+        'Read an integer VND amount in Vietnamese words, e.g. 1200000 -> "một triệu hai trăm nghìn đồng". Also reads plain numbers without a unit with plain: true, e.g. 30 -> "ba mươi"; plain decimals are read digit by digit, e.g. "8,5" -> "tám phẩy năm" (not with lang "en"). Reads ordinals with ordinal: true, e.g. 4 -> "thứ tư" (second "nhì"/"hai" for 2). Options: thousand "nghìn"/"ngàn", odd "lẻ"/"linh", capitalize, unit, lang "en" for English words (e.g. "one million two hundred thousand dong").',
       inputSchema: {
         amount: z.union([z.number(), z.string()]),
         lang: z

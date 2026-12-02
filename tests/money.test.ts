@@ -27,6 +27,7 @@ const golden = loadGolden<{
   numberToWordsOrdinal: WordsCase[];
   moneyToWordsEn: WordsCase[];
   numberToWordsEn: WordsCase[];
+  numberToWordsDecimal: WordsCase[];
 }>('vn-money-words');
 
 const value = (c: WordsCase) => (c.inputType === 'bigint' ? BigInt(c.input) : c.input);
@@ -49,6 +50,34 @@ describe('numberToWords (golden)', () => {
   it.each(golden.numberToWords.map((c) => [title(c), c] as const))('%s', (_, c) => {
     const r = numberToWords(value(c), c.options);
     expect(r.ok && r.words).toBe(c.expected);
+  });
+});
+
+describe('numberToWords — decimals', () => {
+  it.each(golden.numberToWordsDecimal.map((c) => [title(c), c] as const))('%s', (_, c) => {
+    const r = numberToWords(value(c), c.options);
+    expect(r.ok && r.words).toBe(c.expected);
+  });
+  it.each(['1.200', '1,200'])('keeps %s as a thousands separator', (s) => {
+    const r = numberToWords(s);
+    expect(r.ok && r.words).toBe('một nghìn hai trăm');
+  });
+  it('moneyToWords still rejects fractions', () => {
+    const r = moneyToWords(1.5);
+    expect(!r.ok && r.error.code).toBe('INVALID_AMOUNT');
+  });
+  it('rejects exponent notation', () => {
+    const r = numberToWords(1e-7);
+    expect(!r.ok && r.error.code).toBe('INVALID_AMOUNT');
+  });
+  it('rejects decimals with lang en', () => {
+    const r = numberToWords(1.5, { lang: 'en' });
+    expect(!r.ok && r.error.code).toBe('INVALID_OPTIONS');
+  });
+  it('limits integer and fraction digits together', () => {
+    const r = numberToWords(`${'1'.repeat(600)},${'2'.repeat(401)}`);
+    expect(!r.ok && r.error.code).toBe('INVALID_AMOUNT');
+    expect(numberToWords(`${'1'.repeat(600)},${'2'.repeat(400)}`).ok).toBe(true);
   });
 });
 

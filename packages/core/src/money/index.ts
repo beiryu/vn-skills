@@ -245,12 +245,57 @@ export interface NumberToWordsOptions extends Omit<MoneyToWordsOptions, 'unit' |
   second?: 'nhì' | 'hai';
 }
 
-/** Read a plain integer (no currency unit). */
+interface DecimalParts {
+  sign: string;
+  int: string;
+  frac: string;
+}
+
+/** Split a decimal input into parts; null when it is not a decimal, a failure for exponent notation. */
+function splitDecimal(n: number | bigint | string): DecimalParts | Result<never> | null {
+  let s: string;
+  if (typeof n === 'number') {
+    if (!Number.isFinite(n) || Number.isInteger(n)) return null;
+    s = String(n);
+    if (/e/i.test(s))
+      return fail(
+        'INVALID_AMOUNT',
+        `Number ${s} uses exponent notation`,
+        'Pass the decimal as a string, e.g. "0.0000001".',
+      );
+  } else if (typeof n === 'string') {
+    s = n.trim().replace(/[\s_]/g, '');
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(s) || /^-?\d{1,3}(,\d{3})+$/.test(s)) return null;
+  } else return null;
+  const m = /^(-?)(\d+)[,.](\d+)$/.exec(s);
+  return m ? { sign: m[1]!, int: m[2]!, frac: m[3]! } : null;
+}
+
+/**
+ * Read a plain number (no currency unit). Decimals are read as in CLDR vi.xml `%spellout-cardinal`
+ * (`x.x: << phẩy >>`): integer part, "phẩy", then each fraction digit on its own. A string such as "1.200"
+ * or "1,200" is a thousands separator (1200), not a decimal.
+ */
 export function numberToWords(
   n: number | bigint | string,
   options: NumberToWordsOptions = {},
 ): Result<MoneyWords> {
   const { ordinal, second, ...rest } = options;
+  const dec = ordinal ? null : splitDecimal(n);
+  if (dec) {
+    if ('ok' in dec) return dec;
+    const { sign, int, frac } = dec;
+    if (rest.lang === 'en')
+      return fail('INVALID_OPTIONS', 'Decimals cannot be read with lang "en"');
+    if (int.length + frac.length > MAX_MONEY_DIGITS) return tooLong();
+    const r = moneyToWords(int, { ...rest, capitalize: false, unit: '', chan: false });
+    if (!r.ok) return r;
+    const negative = sign === '-';
+    let words = `${r.words} phẩy ${[...frac].map((d) => DIGITS[Number(d)]).join(' ')}`;
+    if (negative) words = `âm ${words}`;
+    if (rest.capitalize) words = words.charAt(0).toUpperCase() + words.slice(1);
+    return { ok: true, words, amount: `${sign}${r.amount}.${frac}`, negative };
+  }
   if (!ordinal) return moneyToWords(n, { ...rest, unit: '', chan: false });
   if (rest.lang === 'en')
     return fail('INVALID_OPTIONS', 'ordinal cannot be combined with lang "en"');

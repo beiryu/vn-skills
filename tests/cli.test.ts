@@ -396,6 +396,9 @@ describe('vn-skills CLI', () => {
     );
     expect(run(['money', 'words', '0', '--plain', '--pretty']).out.trim()).toBe('không');
   });
+  it('money words --plain reads decimals', () => {
+    expect(run(['money', 'words', '--plain', '8,5', '--pretty']).out.trim()).toBe('tám phẩy năm');
+  });
   it('money words --plain honours --thousand and negatives', () => {
     expect(run(['money', 'words', '--plain', '--thousand', 'ngàn', '1500']).json().words).toBe(
       'một ngàn năm trăm',

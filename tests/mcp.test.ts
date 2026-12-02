@@ -358,6 +358,15 @@ describe('vn-skills MCP server', () => {
     );
     expect(j.words).toBe('một triệu hai trăm nghìn đồng');
   });
+  it('vn_money_to_words plain decimal', async () => {
+    const j = text(
+      await client.callTool({
+        name: 'vn_money_to_words',
+        arguments: { amount: '8,5', plain: true },
+      }),
+    );
+    expect(j.words).toBe('tám phẩy năm');
+  });
   it('vn_money_to_words lang en', async () => {
     const j = text(
       await client.callTool({
