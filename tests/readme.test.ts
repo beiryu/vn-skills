@@ -206,6 +206,7 @@ describe.each(['README.md', 'README.vi.md'])('%s MCP tools grouped by skill', (f
     ['vn_name', 'vn-name'],
     ['vn_number_format', 'vn-number-format'],
     ['vn_text_speech', 'vn-money-words'],
+    ['vn_data_info', 'data'],
   ];
 
   it('states the total tool count in the MCP server section', () => {

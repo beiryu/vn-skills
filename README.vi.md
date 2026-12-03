@@ -112,7 +112,7 @@ Hoặc trong cấu hình MCP bất kỳ:
 { "mcpServers": { "vn-skills": { "command": "npx", "args": ["-y", "@vn-skills/mcp"] } } }
 ```
 
-Server cung cấp 41 tool, nhóm theo skill. Mọi tool đều được khai báo chỉ đọc và offline (`readOnlyHint: true`, `openWorldHint: false`).
+Server cung cấp 42 tool, nhóm theo skill. Mọi tool đều được khai báo chỉ đọc và offline (`readOnlyHint: true`, `openWorldHint: false`).
 
 | Skill              | Tool                                                                                                                                                                 |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -127,6 +127,9 @@ Server cung cấp 41 tool, nhóm theo skill. Mọi tool đều được khai bá
 | `vn-einvoice`      | `vn_einvoice_validate`, `vn_einvoice_totals`, `vn_einvoice_vat`, `vn_einvoice_mock_issue`, `vn_einvoice_example`                                                     |
 | `vn-name`          | `vn_name`                                                                                                                                                            |
 | `vn-number-format` | `vn_number_format`                                                                                                                                                   |
+| `data`             | `vn_data_info`                                                                                                                                                       |
+
+Dòng `data` không thuộc skill nào: tool này trả về phiên bản dữ liệu đi kèm và luôn khả dụng dù `--toolsets` đặt thế nào.
 
 Để tiết kiệm token ngữ cảnh, chỉ nạp một số nhóm: `--toolsets <nhóm>` (tên skill ở trên, hoặc `all`, mặc định) và `--tools <tên>` (thêm từng tool lẻ). Prompt và resource của nhóm không có tool nào được bật sẽ bị ẩn. Biến môi trường thay thế: `VN_SKILLS_TOOLSETS` và `VN_SKILLS_TOOLS` (cờ lệnh ưu tiên hơn). Tên không hợp lệ làm server dừng ngay khi khởi động. Dùng được với stdio, `--http` và `--rest` (`/openapi.json` chỉ liệt kê tool đã bật).
 

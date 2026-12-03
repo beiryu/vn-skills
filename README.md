@@ -116,7 +116,7 @@ Setup for other clients is in [MCP client setup](#mcp-client-setup). Or in any M
 { "mcpServers": { "vn-skills": { "command": "npx", "args": ["-y", "@vn-skills/mcp"] } } }
 ```
 
-The server exposes 41 tools, grouped by skill. All tools are declared read-only and offline (`readOnlyHint: true`, `openWorldHint: false`).
+The server exposes 42 tools, grouped by skill. All tools are declared read-only and offline (`readOnlyHint: true`, `openWorldHint: false`).
 
 | Skill              | Tools                                                                                                                                                                |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -131,6 +131,9 @@ The server exposes 41 tools, grouped by skill. All tools are declared read-only 
 | `vn-einvoice`      | `vn_einvoice_validate`, `vn_einvoice_totals`, `vn_einvoice_vat`, `vn_einvoice_mock_issue`, `vn_einvoice_example`                                                     |
 | `vn-name`          | `vn_name`                                                                                                                                                            |
 | `vn-number-format` | `vn_number_format`                                                                                                                                                   |
+| `data`             | `vn_data_info`                                                                                                                                                       |
+
+The `data` row belongs to no skill: its tool reports the bundled data versions and stays available whatever `--toolsets` is set to.
 
 To save context tokens, load only some groups: `--toolsets <groups>` (the skill names above, or `all`, the default) and `--tools <names>` (single tools added on top). Prompts and resources whose group has no enabled tool are hidden. Env fallbacks: `VN_SKILLS_TOOLSETS` and `VN_SKILLS_TOOLS` (the flag wins). Unknown names stop the server at startup. Works with stdio, `--http` and `--rest` (`/openapi.json` lists only enabled tools).
 

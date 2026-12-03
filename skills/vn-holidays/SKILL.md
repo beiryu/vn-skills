@@ -46,6 +46,7 @@ Library: `import { publicHolidays, isWorkingDay, addWorkingDays, countWorkingDay
   entries for Tết and the second National Day. `isWorkingDay` then returns `certain: false` for weekdays from 26 Chạp to mùng 10
   and from 1 to 5 September, and `addWorkingDays` passes `certain: false` on when it crosses one.
 - Supported years: 2023-2199 (the first year with a notice in the data; the Labour Code 2019 applies from 2021).
+- Check data freshness (dataset versions, counts, announced years) with `vn-skills data info`.
 
 ## Common mistakes to avoid
 

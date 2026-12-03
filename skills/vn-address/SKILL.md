@@ -96,6 +96,7 @@ Library: `parseAddress`, `convertAddress`, `toPostalAddress`, `convertAddresses`
 - Fuzzy matching is diacritics-insensitive, but some wards differ only by tone marks (Xã Văn Lang / Xã Văn Lăng). If the user typed diacritics, they are used to disambiguate; if not, mention the ambiguity.
 - Legacy district names (e.g. "Quận 1") are **not** part of a new address; the tool warns when it sees one.
 - Data provenance: see `packages/core/data/SOURCES.md` (MIT-licensed datasets derived from the National Statistics Office). Not an official government service.
+- Check data freshness (dataset versions, counts, announced years) with `vn-skills data info`.
 
 ## Common mistakes to avoid
 

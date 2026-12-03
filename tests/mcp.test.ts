@@ -133,6 +133,7 @@ describe('vn-skills MCP server', () => {
         'vn_holidays_count_working_days',
         'vn_holidays_is_working_day',
         'vn_holidays_year',
+        'vn_data_info',
         'vn_holidays_ics',
         'vn_phone',
       ].sort(),

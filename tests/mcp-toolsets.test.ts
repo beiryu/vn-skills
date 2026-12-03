@@ -76,7 +76,7 @@ const freePort = () =>
 describe('vn-skills MCP --toolsets / --tools', () => {
   it('default registers everything; every tool belongs to a group', async () => {
     const all = await listing([]);
-    expect(all.tools).toHaveLength(41);
+    expect(all.tools).toHaveLength(42);
     const grouped = await listing(['--toolsets', GROUPS.join(',')]);
     expect(grouped).toEqual(all);
     expect(grouped.tools.every((t) => /^(vietqr|vn)_/.test(t))).toBe(true);
@@ -86,7 +86,13 @@ describe('vn-skills MCP --toolsets / --tools', () => {
   it('--toolsets vietqr keeps only vietqr tools, prompts and resources', async () => {
     const all = await listing([]);
     const l = await listing(['--toolsets', 'vietqr']);
-    expect(l.tools).toEqual(['vietqr_banks', 'vietqr_build', 'vietqr_decode', 'vietqr_parse']);
+    expect(l.tools).toEqual([
+      'vietqr_banks',
+      'vietqr_build',
+      'vietqr_decode',
+      'vietqr_parse',
+      'vn_data_info',
+    ]);
     expect(l.prompts).toContain('tao-vietqr');
     expect(l.prompts).not.toContain('doi-am-duong');
     expect(l.prompts).not.toContain('doi-dia-chi-moi');
@@ -101,13 +107,16 @@ describe('vn-skills MCP --toolsets / --tools', () => {
     const l = await listing(['--toolsets', 'vn-lunar', '--tools', 'vietqr_parse']);
     expect(l.tools).toContain('vietqr_parse');
     expect(l.tools).toContain('vn_lunar_tet');
-    expect(l.tools.filter((t) => !t.startsWith('vn_lunar_'))).toEqual(['vietqr_parse']);
+    expect(l.tools.filter((t) => !t.startsWith('vn_lunar_'))).toEqual([
+      'vietqr_parse',
+      'vn_data_info',
+    ]);
     expect(l.prompts).toContain('doi-am-duong');
   });
 
   it('a prompt is registered when any tool of its group is enabled', async () => {
     const l = await listing(['--tools', 'vietqr_parse']);
-    expect(l.tools).toEqual(['vietqr_parse']);
+    expect(l.tools).toEqual(['vietqr_parse', 'vn_data_info']);
     expect(l.prompts).toContain('tao-vietqr');
     const l2 = await listing(['--toolsets', 'vn-lunar']);
     expect(l2.prompts).not.toContain('tao-vietqr');
@@ -116,7 +125,7 @@ describe('vn-skills MCP --toolsets / --tools', () => {
   it('VN_SKILLS_TOOLSETS and VN_SKILLS_TOOLS work like the flags', async () => {
     const flag = await listing(['--toolsets', 'vn-address']);
     expect(flag.tools.length).toBeGreaterThan(0);
-    expect(flag.tools.every((t) => t.startsWith('vn_address_'))).toBe(true);
+    expect(flag.tools.every((t) => t.startsWith('vn_address_') || t === 'vn_data_info')).toBe(true);
     expect(await listing([], { VN_SKILLS_TOOLSETS: 'vn-address' })).toEqual(flag);
     const env = await listing([], {
       VN_SKILLS_TOOLSETS: 'vn-lunar',
@@ -127,7 +136,13 @@ describe('vn-skills MCP --toolsets / --tools', () => {
 
   it('the flag wins over the env var', async () => {
     const l = await listing(['--toolsets', 'vietqr'], { VN_SKILLS_TOOLSETS: 'vn-address' });
-    expect(l.tools).toEqual(['vietqr_banks', 'vietqr_build', 'vietqr_decode', 'vietqr_parse']);
+    expect(l.tools).toEqual([
+      'vietqr_banks',
+      'vietqr_build',
+      'vietqr_decode',
+      'vietqr_parse',
+      'vn_data_info',
+    ]);
   });
 
   it('unknown names exit non-zero and list the valid names', async () => {
@@ -165,7 +180,13 @@ describe('vn-skills MCP --toolsets / --tools', () => {
       const ops = Object.values(doc.paths)
         .flatMap((p) => Object.values(p).map((o) => o.operationId))
         .sort();
-      expect(ops).toEqual(['vietqr_banks', 'vietqr_build', 'vietqr_decode', 'vietqr_parse']);
+      expect(ops).toEqual([
+        'vietqr_banks',
+        'vietqr_build',
+        'vietqr_decode',
+        'vietqr_parse',
+        'vn_data_info',
+      ]);
       const swagger = (await (await fetch(`${base}/swagger.json`)).json()) as {
         swagger: string;
         paths: Record<string, Record<string, { operationId: string }>>;
