@@ -46,6 +46,8 @@ vn-skills address convert-file addresses.txt
 vn-skills address convert-file customers.csv --csv --column address > converted.csv
 vn-skills address convert-file customers.csv --csv --province-column province --district-column district --ward-column ward > converted.csv
 vn-skills address convert-file addresses.txt --encoding windows-1258
+vn-skills address convert --code 26881 [--level ward|district|province]
+vn-skills address convert-file customers.csv --csv --code-column ward_code > converted.csv
 ```
 
 UTF-8/UTF-16 byte-order marks are detected automatically; use `--encoding <label>` (e.g. `windows-1258`, `utf-16le`) for files saved by Vietnamese Windows/Excel. `einvoice` file commands and `money speak -` accept it too.

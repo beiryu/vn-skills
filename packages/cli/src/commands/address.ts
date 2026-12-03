@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { Command } from 'commander';
 import {
   convertAddress,
+  convertAddressCode,
   convertAddresses,
   exportAddressCatalogue,
   formerUnits,
@@ -24,6 +25,7 @@ interface ConvertFileOpts {
   districtColumn?: string;
   wardColumn?: string;
   streetColumn?: string;
+  codeColumn?: string;
 }
 
 export function registerAddress(program: Command): void {
@@ -105,80 +107,131 @@ export function registerAddress(program: Command): void {
     });
 
   cmd
-    .command('convert <text...>')
+    .command('convert [text...]')
     .description(
       'Convert a pre-2025 address (province/district/ward) to the new 2-level structure (quotes optional)',
     )
     .option('--schema', 'Print the new address as a schema.org PostalAddress (JSON-LD)')
-    .action((words: string[], o: { schema?: boolean }, c: Command) => {
-      const r = convertAddress(words.join(' '));
-      if (!r.ok) failExit(c, r.error);
-      if (o.schema && c.optsWithGlobals().json !== true) {
-        // stdout stays pure JSON-LD; a split ward (default picked) and other warnings go to stderr.
-        printJson(r.new.postalAddress);
-        if (r.candidates.length > 1)
-          process.stderr.write(
-            'candidates: ' +
-              r.candidates
-                .map((x) => `${x.ward.fullName}${x.isDefault ? ' (default, used above)' : ''}`)
-                .join(' | ') +
-              '\n',
-          );
-        for (const w of r.warnings) process.stderr.write(`warning: ${w}\n`);
-        return;
-      }
-      const result = {
-        ok: true,
-        input: r.input,
-        mappingType: r.mappingType,
-        old: {
-          province: r.old.province?.fullName,
-          district: r.old.district?.fullName,
-          ward: r.old.ward?.fullName,
-          street: r.old.street,
-          formatted: r.old.formatted,
-        },
-        new: {
-          province: { code: r.new.province.code, fullName: r.new.province.fullName },
-          ward: r.new.ward && {
-            code: r.new.ward.code,
-            fullName: r.new.ward.fullName,
-            postalCode: r.new.ward.postalCode,
+    .option('--code <code>', 'convert an old ward, district or province code instead of text')
+    .option('--level <level>', 'level of --code: ward, district or province')
+    .action(
+      (words: string[], o: { schema?: boolean; code?: string; level?: string }, c: Command) => {
+        if (o.code !== undefined) {
+          if (words.length > 0)
+            failExit(c, {
+              code: 'CONFLICTING_OPTIONS',
+              message: '--code cannot be combined with address text',
+              hint: 'Pass either an address or --code <code>.',
+            });
+          if (o.level !== undefined && !['ward', 'district', 'province'].includes(o.level))
+            failExit(c, {
+              code: 'INVALID_LEVEL',
+              message: `Unknown level "${o.level}"`,
+              hint: 'Valid levels: ward, district, province',
+            });
+          const level = o.level as 'ward' | 'district' | 'province' | undefined;
+          const cr = convertAddressCode(o.code, level ? { level } : undefined);
+          if (!cr.ok) failExit(c, cr.error);
+          if (wantsJson(c)) printJson(cr);
+          else {
+            process.stdout.write(
+              kv([
+                [
+                  'Old',
+                  [cr.old.ward, cr.old.district, cr.old.province]
+                    .filter(Boolean)
+                    .map((x) => x!.fullName)
+                    .join(', '),
+                ],
+                [
+                  'New',
+                  [cr.new.ward?.fullName, cr.new.province.fullName].filter(Boolean).join(', '),
+                ],
+                ['Type', cr.mappingType],
+                ['Confidence', cr.confidence.toFixed(2)],
+              ]) + '\n',
+            );
+            for (const w of cr.warnings) process.stderr.write(`warning: ${w}\n`);
+          }
+          return;
+        }
+        if (o.level !== undefined)
+          failExit(c, {
+            code: 'CONFLICTING_OPTIONS',
+            message: '--level requires --code',
+            hint: 'Add --code <code>.',
+          });
+        if (words.length === 0)
+          failExit(c, { code: 'EMPTY', message: 'Provide an address or --code <code>' });
+        const r = convertAddress(words.join(' '));
+        if (!r.ok) failExit(c, r.error);
+        if (o.schema && c.optsWithGlobals().json !== true) {
+          // stdout stays pure JSON-LD; a split ward (default picked) and other warnings go to stderr.
+          printJson(r.new.postalAddress);
+          if (r.candidates.length > 1)
+            process.stderr.write(
+              'candidates: ' +
+                r.candidates
+                  .map((x) => `${x.ward.fullName}${x.isDefault ? ' (default, used above)' : ''}`)
+                  .join(' | ') +
+                '\n',
+            );
+          for (const w of r.warnings) process.stderr.write(`warning: ${w}\n`);
+          return;
+        }
+        const result = {
+          ok: true,
+          input: r.input,
+          mappingType: r.mappingType,
+          old: {
+            province: r.old.province?.fullName,
+            district: r.old.district?.fullName,
+            ward: r.old.ward?.fullName,
+            street: r.old.street,
+            formatted: r.old.formatted,
           },
-          street: r.new.street,
-          formatted: r.new.formatted,
-          postalAddress: r.new.postalAddress,
-        },
-        candidates: r.candidates.map((x) => ({
-          code: x.ward.code,
-          fullName: x.ward.fullName,
-          province: x.province.fullName,
-          isDefault: x.isDefault,
-        })),
-        confidence: r.confidence,
-        warnings: r.warnings,
-      };
-      if (wantsJson(c)) printJson(result);
-      else {
-        process.stdout.write(
-          kv([
-            ['Old', r.old.formatted],
-            ['New', r.new.formatted],
-            ['Type', r.mappingType],
-            ['Confidence', r.confidence.toFixed(2)],
-          ]) + '\n',
-        );
-        if (r.candidates.length > 1)
+          new: {
+            province: { code: r.new.province.code, fullName: r.new.province.fullName },
+            ward: r.new.ward && {
+              code: r.new.ward.code,
+              fullName: r.new.ward.fullName,
+              postalCode: r.new.ward.postalCode,
+            },
+            street: r.new.street,
+            formatted: r.new.formatted,
+            postalAddress: r.new.postalAddress,
+          },
+          candidates: r.candidates.map((x) => ({
+            code: x.ward.code,
+            fullName: x.ward.fullName,
+            province: x.province.fullName,
+            isDefault: x.isDefault,
+          })),
+          confidence: r.confidence,
+          warnings: r.warnings,
+        };
+        if (wantsJson(c)) printJson(result);
+        else {
           process.stdout.write(
-            'Candidates: ' +
-              r.candidates
-                .map((x) => `${x.ward.fullName}${x.isDefault ? ' (default)' : ''}`)
-                .join(' | ') +
-              '\n',
+            kv([
+              ['Old', r.old.formatted],
+              ['New', r.new.formatted],
+              ['Type', r.mappingType],
+              ['Confidence', r.confidence.toFixed(2)],
+            ]) + '\n',
           );
-        for (const w of r.warnings) process.stderr.write(`warning: ${w}\n`);
-      }
-    });
+          if (r.candidates.length > 1)
+            process.stdout.write(
+              'Candidates: ' +
+                r.candidates
+                  .map((x) => `${x.ward.fullName}${x.isDefault ? ' (default)' : ''}`)
+                  .join(' | ') +
+                '\n',
+            );
+          for (const w of r.warnings) process.stderr.write(`warning: ${w}\n`);
+        }
+      },
+    );
 
   cmd
     .command('convert-file <file>')
@@ -191,8 +244,72 @@ export function registerAddress(program: Command): void {
     .option('--district-column <name>', 'CSV column holding the district (optional)')
     .option('--ward-column <name>', 'CSV column holding the ward (optional)')
     .option('--street-column <name>', 'CSV column holding the street (optional)')
+    .option('--code-column <name>', 'CSV column holding old ward/district/province codes')
     .option('--encoding <label>', 'input encoding (utf-8, windows-1258, utf-16le, utf-16be)')
     .action((file: string, opts: ConvertFileOpts, c: Command) => {
+      if (opts.codeColumn !== undefined) {
+        if (
+          opts.column ||
+          opts.provinceColumn ||
+          opts.districtColumn ||
+          opts.wardColumn ||
+          opts.streetColumn
+        )
+          failExit(c, {
+            code: 'CONFLICTING_OPTIONS',
+            message:
+              '--code-column cannot be combined with --column or the structured column options',
+            hint: 'Use --code-column <name> on its own.',
+          });
+        if (!opts.csv)
+          failExit(c, {
+            code: 'MISSING_COLUMN',
+            message: '--code-column requires --csv',
+            hint: 'Add --csv to read a CSV with a header row.',
+          });
+        const rows = parseCsv(readTextInput(file, opts.encoding, c));
+        const header = rows[0] ?? [];
+        const ci = header.indexOf(opts.codeColumn);
+        if (ci < 0)
+          failExit(c, {
+            code: 'COLUMN_NOT_FOUND',
+            message: `column "${opts.codeColumn}" not found in CSV header`,
+            hint: `Available columns: ${header.join(', ')}`,
+          });
+        let failedRows = 0;
+        const out: string[][] = [
+          [
+            ...header,
+            'new_ward_code',
+            'new_province_code',
+            'mapping_type',
+            'confidence',
+            'warnings',
+          ],
+        ];
+        for (const row of rows.slice(1)) {
+          const r = convertAddressCode(row[ci] ?? '');
+          if (r.ok)
+            out.push([
+              ...row,
+              r.new.ward?.code ?? '',
+              r.new.province.code,
+              r.mappingType,
+              String(r.confidence),
+              r.warnings.join('; '),
+            ]);
+          else {
+            failedRows++;
+            out.push([...row, '', '', '', '', `error: ${r.error.message}`]);
+          }
+        }
+        process.stdout.write(toCsv(out));
+        if (failedRows > 0) {
+          process.stderr.write(`converted ${rows.length - 1 - failedRows}, failed ${failedRows}\n`);
+          process.exitCode = 2;
+        }
+        return;
+      }
       const structured =
         opts.provinceColumn || opts.districtColumn || opts.wardColumn || opts.streetColumn;
       if (structured && opts.column)

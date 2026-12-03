@@ -37,6 +37,13 @@ export {
   type ConvertCandidate,
   type ConvertInput,
 } from './convert.js';
+export {
+  convertAddressCode,
+  convertAddressCodes,
+  type CodeLevel,
+  type ConvertCodesResult,
+  type ConvertedCode,
+} from './code.js';
 export { splitAddress, tokenize, dice, ABBREVIATIONS } from './fuzzy.js';
 import { PROVINCES, DATASET, type Province, type Ward } from './data.js';
 import { fail, type Result } from '../shared/result.js';
