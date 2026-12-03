@@ -34,6 +34,11 @@ export function listBanks(): Bank[] {
   return [...current];
 }
 
+/** True when the registry differs from the bundled list (registerBanks was used). */
+export function banksRegistered(): boolean {
+  return current !== BANKS;
+}
+
 /** Restore the bundled bank list. */
 export function resetBanks(): void {
   setRegistry(BANKS);

@@ -47,6 +47,9 @@ export const TOOL_GROUPS: Record<string, string> = {
   vn_einvoice_example: 'vn-einvoice',
 };
 
+/** Tools that belong to no skill: always available, whatever --toolsets says. */
+export const ALWAYS_ON_TOOLS: readonly string[] = ['vn_data_info'];
+
 export const TOOLSET_NAMES = [...new Set(Object.values(TOOL_GROUPS))];
 
 export interface ToolFilter {
@@ -62,7 +65,9 @@ export function validateToolOptions(options: ToolOptions = {}): void {
       `Unknown toolset(s): ${badSets.join(', ')}. Valid toolsets: all, ${TOOLSET_NAMES.join(', ')}`,
     );
   }
-  const badTools = (options.tools ?? []).filter((t) => !(t in TOOL_GROUPS));
+  const badTools = (options.tools ?? []).filter(
+    (t) => !(t in TOOL_GROUPS) && !ALWAYS_ON_TOOLS.includes(t),
+  );
   if (badTools.length > 0) {
     throw new Error(
       `Unknown tool(s): ${badTools.join(', ')}. Valid tools: ${Object.keys(TOOL_GROUPS).join(', ')}`,
@@ -79,7 +84,10 @@ export function createToolFilter(options: ToolOptions = {}): ToolFilter {
   }
   const all = toolsets.includes('all');
   const toolEnabled = (name: string) =>
-    all || tools.includes(name) || toolsets.includes(TOOL_GROUPS[name] ?? '');
+    ALWAYS_ON_TOOLS.includes(name) ||
+    all ||
+    tools.includes(name) ||
+    toolsets.includes(TOOL_GROUPS[name] ?? '');
   return {
     toolEnabled,
     groupEnabled: (group) =>

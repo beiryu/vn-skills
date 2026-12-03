@@ -109,6 +109,7 @@ python3 scripts/vietqr.py banks techcom
 - The CRC (tag 63) is CRC-16/CCITT-FALSE over the payload up to and including `6304`. The tool computes it; do not edit the payload after building.
 - A QR for a card number uses service `QRIBFTTC` (`--card`); account transfers use `QRIBFTTA` (default).
 - The payload format follows NAPAS "QR Switching v1.5.2" / EMVCo MPQR; see [references/vietqr-spec.md](references/vietqr-spec.md) for the field layout.
+- Check data freshness (dataset versions, counts, announced years) with `vn-skills data info`.
 
 ## Common mistakes to avoid
 

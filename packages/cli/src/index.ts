@@ -11,6 +11,7 @@ import { registerLunar } from './commands/lunar.js';
 import { registerEinvoice } from './commands/einvoice.js';
 import { registerPhone } from './commands/phone.js';
 import { registerHolidays } from './commands/holidays.js';
+import { registerData } from './commands/data.js';
 import { registerInstall } from './commands/install.js';
 
 // A reader that closes early (`| head`) is not an error: stop quietly like other Unix tools.
@@ -42,6 +43,7 @@ registerLunar(program);
 registerEinvoice(program);
 registerPhone(program);
 registerHolidays(program);
+registerData(program);
 registerInstall(program);
 
 // Commander reads "-5" as an option; move a negative `money words` amount behind `--`.

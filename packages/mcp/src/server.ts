@@ -14,6 +14,7 @@ import { MCP_APP_MIME, VIETQR_APP_HTML, VIETQR_APP_URI } from './apps/vietqr.js'
 import QRCode from 'qrcode';
 import { decodeQrBuffer, decodeQrPng, MAX_IMAGE_BYTES } from '@vn-skills/cli/decode';
 import {
+  dataInfo,
   buildVietQR,
   renderVietQRCard,
   parseVietQR,
@@ -887,6 +888,18 @@ export function createServer(options?: ToolOptions): McpServer {
     },
     async ({ year, publicOnly }) =>
       json({ ok: true, year, holidays: holidays(year, { publicOnly }) }),
+  );
+
+  registerTool(
+    'vn_data_info',
+    {
+      title: 'Bundled dataset versions',
+      annotations: OFFLINE_READ_ONLY,
+      description:
+        'Versions and counts of the bundled data (addresses, legacy addresses, mapping, banks, holidays) and the package version. Use it to check data freshness. Always available, whatever --toolsets is set to.',
+      inputSchema: {},
+    },
+    async () => json(dataInfo()),
   );
 
   registerTool(

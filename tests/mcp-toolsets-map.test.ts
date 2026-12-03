@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../packages/mcp/src/server';
-import { TOOL_GROUPS, TOOLSET_NAMES, createToolFilter } from '../packages/mcp/src/toolsets';
+import {
+  ALWAYS_ON_TOOLS,
+  TOOL_GROUPS,
+  TOOLSET_NAMES,
+  createToolFilter,
+} from '../packages/mcp/src/toolsets';
 
 async function tools(options?: Parameters<typeof createServer>[0]) {
   const server = createServer(options);
@@ -17,8 +22,8 @@ async function tools(options?: Parameters<typeof createServer>[0]) {
 describe('toolsets map', () => {
   it('every registered tool has a group and every mapped tool is registered', async () => {
     const names = await tools();
-    expect(names).toHaveLength(41);
-    expect(names).toEqual(Object.keys(TOOL_GROUPS).sort());
+    expect(names).toHaveLength(42);
+    expect(names).toEqual([...Object.keys(TOOL_GROUPS), ...ALWAYS_ON_TOOLS].sort());
   });
 
   it('has the 11 documented groups', () => {
@@ -40,8 +45,8 @@ describe('toolsets map', () => {
   });
 
   it('filters tools in-process', async () => {
-    expect(await tools({ toolsets: ['vn-name'] })).toEqual(['vn_name']);
-    expect(await tools({ tools: ['vn_name'] })).toEqual(['vn_name']);
+    expect(await tools({ toolsets: ['vn-name'] })).toEqual(['vn_data_info', 'vn_name']);
+    expect(await tools({ tools: ['vn_name'] })).toEqual(['vn_data_info', 'vn_name']);
   });
 
   it('rejects unknown names', () => {
