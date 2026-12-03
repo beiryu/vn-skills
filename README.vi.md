@@ -44,6 +44,8 @@ vn-skills address convert-file addresses.txt
 vn-skills address convert-file customers.csv --csv --column address > converted.csv
 vn-skills address convert-file customers.csv --csv --province-column province --district-column district --ward-column ward > converted.csv
 vn-skills address convert-file addresses.txt --encoding windows-1258
+vn-skills address convert --code 26881 [--level ward|district|province]   # đổi theo mã cũ
+vn-skills address convert-file customers.csv --csv --code-column ward_code > converted.csv
 ```
 
 BOM của UTF-8/UTF-16 được nhận diện tự động; dùng `--encoding <label>` (ví dụ `windows-1258`, `utf-16le`) cho file lưu từ Windows/Excel tiếng Việt. Các lệnh file của `einvoice` và `money speak -` cũng hỗ trợ.

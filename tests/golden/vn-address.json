@@ -276,6 +276,19 @@
         }
       }
     ],
+    "convertAddressCode": [
+      {
+        "name": "merged ward",
+        "input": "00001",
+        "expected": { "ok": true, "mappingType": "merged", "new": { "ward": { "code": "00097" } } }
+      },
+      {
+        "name": "divided ward",
+        "input": "00007",
+        "expected": { "ok": true, "mappingType": "divided" }
+      },
+      { "name": "unknown", "input": "99999999", "expected": { "ok": false } }
+    ],
     "formatAddress": [
       {
         "name": "joins parts",

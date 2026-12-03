@@ -3,6 +3,7 @@ import {
   parseAddress,
   parseAddress2025,
   convertAddress,
+  convertAddressCode,
   convertAddresses,
   findProvince,
   searchWards,
@@ -32,6 +33,7 @@ const golden = loadGolden<{
   parseAddressLegacy: Case<string, Subset>[];
   parseAddress: Case<string, Subset>[];
   convertAddress: Case<string | ConvertInput, Subset>[];
+  convertAddressCode: Case<string, Subset>[];
   formerUnits: Case<[query: string, province?: string], Subset>[];
   searchWardsFirst: Case<[query: string, province?: string], Subset>[];
   formatAddress: Case<Parameters<typeof formatAddress>[0], string>[];
@@ -64,6 +66,10 @@ describe('dataset sanity', () => {
 });
 
 describe('golden fixtures', () => {
+  it.each(cases(golden.convertAddressCode))('convertAddressCode: %s', (_, c) => {
+    expect(convertAddressCode(c.input)).toMatchObject(c.expected);
+  });
+
   it.each(cases(golden.findProvince))('findProvince: %s', (_, c) => {
     const p = findProvince(c.input);
     if (c.expected === null) expect(p).toBeUndefined();

@@ -69,6 +69,8 @@ Inside this repo use `pnpm vn-skills` instead of `npx -y @vn-skills/cli`. Output
    npx -y @vn-skills/cli address convert-file customers.csv --csv --column address > converted.csv
    ```
 
+   **By old code** ("mã phường cũ", "mã huyện", "mã tỉnh"): `address convert --code 26881 [--level ward|district|province]` (MCP: `vn_address_convert` with `code`/`level`, `vn_address_convert_batch` with `codes`; core: `convertAddressCode`, `convertAddressCodes`). The level is detected from the bundled indexes; a code matching several levels gives `AMBIGUOUS_CODE` (pass `--level`). District codes without a mapping and province codes return `province-only`. Errors: `EMPTY`, `INVALID_FORMAT`, `NOT_FOUND`. For CSVs use `convert-file --csv --code-column <name>` (not combinable with `--column`).
+
 4. **Look things up**: `address provinces`, `address province "Gia Lai"`, `address wards "Tân Thành" -p "Tây Ninh"`.
 
 5. **Former wards of a new ward** ("phường X gồm những phường cũ nào", "trước sáp nhập", "phường cũ nào nhập vào"): `address history <ward...> [-p <province>]` takes a new ward code or name and lists each old ward (with district and province) that maps to it, with the mapping flag `isDefault` and `otherNewWards` when the old ward was split. Errors: `EMPTY`, `NOT_FOUND` (add `--province`), `AMBIGUOUS` (same name in several provinces; add `--province`). MCP: `vn_address_history` (`{ ward, province? }`).

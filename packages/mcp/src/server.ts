@@ -26,6 +26,8 @@ import {
   sortVietnamese,
   capitalizeName,
   convertAddress,
+  convertAddressCode,
+  convertAddressCodes,
   toPostalAddress,
   convertAddresses,
   searchWards,
@@ -360,11 +362,25 @@ export function createServer(options?: ToolOptions): McpServer {
         addresses: z
           .array(z.unknown())
           .max(1000)
+          .optional()
           .describe('Free-text old addresses (max 1000); null or empty entries become failed rows'),
+        codes: z
+          .array(z.unknown())
+          .max(1000)
+          .optional()
+          .describe('Old ward/district/province codes (max 1000), instead of addresses'),
       },
     },
-    async ({ addresses }) => {
-      const r = convertAddresses(addresses);
+    async ({ addresses, codes }) => {
+      if ((addresses === undefined) === (codes === undefined))
+        return json(
+          {
+            ok: false,
+            error: { code: 'INVALID_INPUT', message: 'Provide exactly one of addresses or codes' },
+          },
+          true,
+        );
+      const r = codes !== undefined ? convertAddressCodes(codes) : convertAddresses(addresses);
       return json(r, !r.ok);
     },
   );
@@ -382,9 +398,28 @@ export function createServer(options?: ToolOptions): McpServer {
         district: z.string().optional(),
         ward: z.string().optional(),
         street: z.string().optional(),
+        code: z.string().optional().describe('Old ward, district or province code'),
+        level: z.enum(['ward', 'district', 'province']).optional().describe('Level of code'),
       },
     },
-    async ({ text, province, district, ward, street }) => {
+    async ({ text, province, district, ward, street, code, level }) => {
+      const hasStructured = Boolean(province || district || ward || street);
+      const modes = [text !== undefined, hasStructured, code !== undefined].filter(Boolean).length;
+      if (modes > 1)
+        return json(
+          {
+            ok: false,
+            error: {
+              code: 'CONFLICTING_INPUT',
+              message: 'Provide exactly one of text, structured fields or code',
+            },
+          },
+          true,
+        );
+      if (code !== undefined) {
+        const cr = convertAddressCode(code, level ? { level } : undefined);
+        return json(cr, !cr.ok);
+      }
       const input = text ?? (province ? { province, district, ward, street } : undefined);
       if (!input)
         return json(
