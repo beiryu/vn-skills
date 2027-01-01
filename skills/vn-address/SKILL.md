@@ -77,6 +77,8 @@ Inside this repo use `pnpm vn-skills` instead of `npx -y @vn-skills/cli`. Output
    npx -y @vn-skills/cli address history "Phường Sài Gòn" -p "Hồ Chí Minh"
    ```
 
+Old ward without district ("02 Kim Giang, Hà Nội"): if the ward name is unique in the old province, it is converted as if the district was given, with a warning that the district was inferred. If several districts have a ward of that name and they map to different new wards, the result is `ok: true` with the first match as default, a warning, and `candidates` that each carry `oldWard`/`oldDistrict`: show them and ask the user for the district. If all map to the same new ward, no ambiguity warning is given. CLI, `convert-file` (warnings column) and both MCP convert tools show the warning and candidates.
+
 MCP: when the client supports elicitation, `vn_address_convert` asks the user to pick the new ward for a `divided` address and returns `chosenBy` (`user` or `default`).
 
 MCP: `vn_address_convert_batch` converts up to 1000 addresses in one call (`{ addresses: string[] }`) and returns per-row results plus `summary: { total, converted, failed }`; null, empty or non-string entries come back as failed rows (`ok: false` with an error code) instead of failing the whole call; use `address convert-file` for larger inputs.

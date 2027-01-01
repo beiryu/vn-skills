@@ -154,6 +154,8 @@ export function registerAddress(program: Command): void {
           fullName: x.ward.fullName,
           province: x.province.fullName,
           isDefault: x.isDefault,
+          oldWard: x.old?.ward.fullName,
+          oldDistrict: x.old?.district.fullName,
         })),
         confidence: r.confidence,
         warnings: r.warnings,
@@ -172,7 +174,10 @@ export function registerAddress(program: Command): void {
           process.stdout.write(
             'Candidates: ' +
               r.candidates
-                .map((x) => `${x.ward.fullName}${x.isDefault ? ' (default)' : ''}`)
+                .map(
+                  (x) =>
+                    `${x.ward.fullName}${x.old ? ` [from ${x.old.ward.fullName}, ${x.old.district.fullName}]` : ''}${x.isDefault ? ' (default)' : ''}`,
+                )
                 .join(' | ') +
               '\n',
           );
