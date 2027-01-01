@@ -46,7 +46,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@vn-skills/cli": "workspace:*",
     "@vn-skills/core": "workspace:*",
     "qrcode": "^1.5.4",
