@@ -20,6 +20,7 @@ npx -y @vn-skills/cli holidays check 2026-02-16 --json   # is it a working day?
 npx -y @vn-skills/cli holidays add 2026-02-12 3   # 3 working days later
 npx -y @vn-skills/cli holidays count 2026-02-10 2026-03-02   # working days in (from, to]
 npx -y @vn-skills/cli holidays ics 2027 > nghi-le-2027.ics   # iCalendar file; or --out <file>, --no-working-saturdays
+npx -y @vn-skills/cli holidays year 2026 --format nager   # JSON array in Nager.Date PublicHoliday format (MCP: format: "nager")
 ```
 
 `holidays check … --json` prints (JSON is also the default when output is piped):

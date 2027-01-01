@@ -52,6 +52,23 @@ describe('vn-skills MCP server', () => {
     expect(text(d)).toMatchObject({ text: '18/11/2026' });
   });
 
+  it('vn_holidays_year format nager and default', async () => {
+    const n = await client.callTool({
+      name: 'vn_holidays_year',
+      arguments: { year: 2026, format: 'nager' },
+    });
+    const arr = text(n) as unknown as Array<{ countryCode: string }>;
+    expect(Array.isArray(arr)).toBe(true);
+    expect(arr.every((h) => h.countryCode === 'VN')).toBe(true);
+    const d = await client.callTool({ name: 'vn_holidays_year', arguments: { year: 2026 } });
+    expect(text(d)).toMatchObject({ ok: true, year: 2026, announced: true });
+    const bad = await client.callTool({
+      name: 'vn_holidays_year',
+      arguments: { year: 1999, format: 'nager' },
+    });
+    expect(bad.isError).toBe(true);
+  });
+
   it('vn_holidays_ics', async () => {
     const ok = await client.callTool({ name: 'vn_holidays_ics', arguments: { year: 2026 } });
     expect(ok.isError).toBeFalsy();

@@ -10,6 +10,8 @@ export {
   type ScheduleSource,
 } from './schedules.js';
 
+export { holidaysToNager, type NagerHoliday } from './nager.js';
+
 export { holidaysToICS, type HolidaysICS, type HolidaysICSOptions } from './ics.js';
 
 export type DayOffKind = 'holiday' | 'compensatory' | 'swapped';

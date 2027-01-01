@@ -3,6 +3,7 @@ import {
   addWorkingDays,
   countWorkingDays,
   holidaysToICS,
+  holidaysToNager,
   isWorkingDay,
   publicHolidays,
 } from '@vn-skills/core';
@@ -323,5 +324,54 @@ describe('vn-holidays: countWorkingDays', () => {
     expect(f(null, 1, 2026, 1, 2, 2026).ok).toBe(false);
     expect(f('a', 1, 2026, 1, 2, 2026).ok).toBe(false);
     expect(f(1, 1, 2026, undefined, 2, 2026).ok).toBe(false);
+  });
+});
+
+describe('vn-holidays: holidaysToNager', () => {
+  const nager = (year: number) => {
+    const r = holidaysToNager(year);
+    if (!r.ok) throw new Error('unexpected');
+    return r.holidays;
+  };
+  const off = (year: number) => {
+    const p = publicHolidays(year);
+    if (!p.ok) throw new Error('unexpected');
+    return p.daysOff;
+  };
+
+  it('returns { ok: true, holidays } with one entry per day off, same dates', () => {
+    for (const y of [2023, 2026, 2027]) {
+      expect(nager(y).map((h) => h.date)).toEqual(off(y).map((d) => d.date));
+    }
+  });
+  it('maps names and constant fields from the data', () => {
+    const days = off(2026);
+    nager(2026).forEach((h, i) => {
+      expect(h).toEqual({
+        date: days[i]!.date,
+        localName: days[i]!.name,
+        name: days[i]!.nameEn,
+        countryCode: 'VN',
+        fixed: false,
+        global: true,
+        counties: null,
+        launchYear: null,
+        types: ['Public'],
+      });
+    });
+  });
+  it('names nghỉ bù after the day it substitutes for', () => {
+    const comp = off(2026).find((d) => d.kind === 'compensatory');
+    if (!comp) throw new Error('expected a compensatory day');
+    const h = nager(2026).find((x) => x.date === comp.date);
+    expect(h?.localName).toBe(comp.name);
+  });
+  it('has the same error as publicHolidays for unsupported years', () => {
+    for (const y of [1999, 2200, 2026.5]) {
+      const a = holidaysToNager(y);
+      const b = publicHolidays(y);
+      expect(a.ok).toBe(false);
+      expect(a).toEqual(b);
+    }
   });
 });
