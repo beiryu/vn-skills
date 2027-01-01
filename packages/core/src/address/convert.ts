@@ -16,6 +16,8 @@ export interface ConvertCandidate {
   ward: Ward;
   province: Province;
   isDefault: boolean;
+  /** Old ward (and its district) this candidate comes from; set when the district was not given. */
+  old?: { ward: LegacyWard; district: LegacyDistrict };
 }
 
 export interface ConvertedAddress {
@@ -153,14 +155,46 @@ export function convertAddress(input: string | ConvertInput): Result<ConvertedAd
     };
   }
 
-  const candidates: ConvertCandidate[] = targets
-    .map(([code, isDefault]) => {
-      const hit = wardByCode.get(code);
-      return hit ? { ward: hit.ward, province: hit.province, isDefault } : undefined;
-    })
-    .filter((c): c is ConvertCandidate => Boolean(c));
+  const toCandidates = (
+    ts: Array<[string, boolean]>,
+    old?: ConvertCandidate['old'],
+  ): ConvertCandidate[] =>
+    ts
+      .map(([code, isDefault]) => {
+        const hit = wardByCode.get(code);
+        return hit
+          ? { ward: hit.ward, province: hit.province, isDefault, ...(old ? { old } : {}) }
+          : undefined;
+      })
+      .filter((c): c is ConvertCandidate => Boolean(c));
+  let candidates = toCandidates(targets);
+  let ambiguousOld = false;
+  if (l.wardMatches && l.wardMatches.length > 1) {
+    const all = l.wardMatches.flatMap((m, i) =>
+      toCandidates(MAPPING.wards[m.ward.code] ?? [], m).map((c) => ({
+        ...c,
+        isDefault: c.isDefault && i === 0,
+      })),
+    );
+    const seen = new Set(all.map((c) => c.ward.code));
+    if (seen.size > 1) {
+      candidates = all;
+      ambiguousOld = true;
+    }
+  }
+  if (!ambiguousOld && l.districtInferred && l.ward && l.district) {
+    const old = { ward: l.ward, district: l.district };
+    candidates = candidates.map((c) => ({ ...c, old }));
+  }
   const chosen = candidates.find((c) => c.isDefault) ?? candidates[0]!;
-  const divided = candidates.length > 1;
+  const divided = candidates.length > 1 && !ambiguousOld;
+  if (ambiguousOld) {
+    warnings.push(
+      `${l.ward!.fullName} exists in ${l.wardMatches!.length} districts of ${oldProvince.fullName} (${l.wardMatches!.map((m) => m.district.fullName).join(' / ')}) and they map to different new wards. The first match was chosen; add the district to disambiguate.`,
+    );
+  } else if (l.districtInferred && l.district) {
+    warnings.push(`District was inferred as ${l.district.fullName} from the ward name.`);
+  }
   if (divided) {
     warnings.push(
       `${l.ward?.fullName ?? 'This unit'} was split into ${candidates.length} new wards (${candidates.map((c) => c.ward.fullName).join(' / ')}). The default was chosen; verify using the street/house number.`,
@@ -191,9 +225,9 @@ export function convertAddress(input: string | ConvertInput): Result<ConvertedAd
         .join(', '),
       postalAddress: toPostalAddress({ street, ward: chosen.ward, province: chosen.province }),
     },
-    mappingType: divided ? 'divided' : unchanged ? 'unchanged' : 'merged',
+    mappingType: divided || ambiguousOld ? 'divided' : unchanged ? 'unchanged' : 'merged',
     candidates,
-    confidence: divided ? Math.min(l.confidence, 0.7) : l.confidence,
+    confidence: divided || ambiguousOld ? Math.min(l.confidence, 0.7) : l.confidence,
     warnings: [
       ...l.warnings.filter((w) => !w.includes('Ward not') && !w.includes('District not')),
       ...warnings,
@@ -253,6 +287,8 @@ export function conversionFields(r: ConvertedAddress) {
       fullName: x.ward.fullName,
       province: x.province.fullName,
       isDefault: x.isDefault,
+      oldWard: x.old?.ward.fullName,
+      oldDistrict: x.old?.district.fullName,
     })),
     confidence: r.confidence,
     warnings: r.warnings,

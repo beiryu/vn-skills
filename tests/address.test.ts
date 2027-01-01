@@ -184,3 +184,68 @@ describe('convertAddresses', () => {
     expect(n.ok === false && n.error.code).toBe('INVALID_INPUT');
   });
 });
+
+describe('convertAddress: old ward without district', () => {
+  const inferred = expect.stringMatching(/district.*inferred|inferred.*district/i);
+  const ok = (i: Parameters<typeof convertAddress>[0]) => {
+    const r = convertAddress(i);
+    if (!r.ok) throw new Error('not ok');
+    return r;
+  };
+  it('unique ward: same target as with district', () => {
+    const a = ok('Phúc Xá, Hà Nội');
+    const b = ok('Phúc Xá, Ba Đình, Hà Nội');
+    expect(a.new.ward?.code).toBe(b.new.ward?.code);
+    expect(a.old.district?.fullName).toBe('Quận Ba Đình');
+  });
+  it('warns that the district was inferred', () => {
+    expect(ok('Phúc Xá, Hà Nội').warnings).toEqual(expect.arrayContaining([inferred]));
+  });
+  it('no inferred warning when district given', () => {
+    expect(ok('Phúc Xá, Ba Đình, Hà Nội').warnings).not.toEqual(expect.arrayContaining([inferred]));
+  });
+  it('accents stripped', () => {
+    const r = ok('phuc xa, ha noi');
+    expect(r.new.ward?.fullName).toBe('Phường Hồng Hà');
+    expect(r.warnings).toEqual(expect.arrayContaining([inferred]));
+  });
+  it('abbreviation P.', () => {
+    const r = ok('P. Phúc Xá, Hà Nội');
+    expect(r.new.ward?.fullName).toBe('Phường Hồng Hà');
+    expect(r.warnings).toEqual(expect.arrayContaining([inferred]));
+  });
+  it('street prefix kept', () => {
+    const r = ok('12 Hoàng Hoa Thám, Phúc Xá, Hà Nội');
+    expect(r.new.street).toBe('12 Hoàng Hoa Thám');
+    expect(r.new.ward?.fullName).toBe('Phường Hồng Hà');
+  });
+  it('structured input without district', () => {
+    const r = ok({ ward: 'Phúc Xá', province: 'Hà Nội' });
+    expect(r.new.ward?.fullName).toBe('Phường Hồng Hà');
+    expect(r.warnings).toEqual(expect.arrayContaining([inferred]));
+  });
+  it('ambiguous name: ok, default first match, warning, candidates with old district', () => {
+    const r = ok('Chương Dương, Hà Nội');
+    expect(r.candidates).toHaveLength(2);
+    expect(r.candidates.filter((c) => c.isDefault)).toHaveLength(1);
+    expect(r.candidates[0]!.isDefault).toBe(true);
+    expect(r.warnings.length).toBeGreaterThan(0);
+    const olds = r.candidates.map(
+      (c) => (c as unknown as { old: { district: { fullName: string } } }).old.district.fullName,
+    );
+    expect(olds).toEqual(['Quận Hoàn Kiếm', 'Huyện Thường Tín']);
+  });
+  it('ambiguous name with structured input', () => {
+    const r = ok({ ward: 'Chương Dương', province: 'Hà Nội' });
+    expect(r.candidates.map((c) => c.ward.fullName)).toEqual(['Phường Hồng Hà', 'Xã Chương Dương']);
+  });
+  it('ambiguous name with district resolves to one', () => {
+    const r = ok('Chương Dương, Thường Tín, Hà Nội');
+    expect(r.new.ward?.fullName).toBe('Xã Chương Dương');
+    expect(r.candidates).toHaveLength(1);
+  });
+  it('new-style address is not treated as an old ward', () => {
+    const r = ok('12 Nguyễn Huệ, Phường Sài Gòn, TP.HCM');
+    expect(r.mappingType).toBe('already-new');
+  });
+});

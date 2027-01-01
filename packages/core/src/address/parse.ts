@@ -49,6 +49,10 @@ export interface ParsedAddressLegacy {
   street?: string;
   formatted: string;
   matches: { province?: MatchInfo; district?: MatchInfo; ward?: MatchInfo };
+  /** Set when the district was not written and was derived from the ward. */
+  districtInferred?: boolean;
+  /** Every old ward of the province sharing the matched name (only when no district was written). */
+  wardMatches?: Array<{ ward: LegacyWard; district: LegacyDistrict }>;
   confidence: number;
   warnings: string[];
 }
@@ -239,6 +243,8 @@ export function parseAddressLegacy(text: string): Result<ParsedAddressLegacy> {
   let province: LegacyProvince | undefined;
   let district: LegacyDistrict | undefined;
   let ward: LegacyWard | undefined;
+  let districtInferred = false;
+  let wardMatches: ParsedAddressLegacy['wardMatches'];
 
   const pf = findProvince(tokens, LEGACY_PROVINCES, legacyProvinceByKey);
   if (pf) {
@@ -299,9 +305,15 @@ export function parseAddressLegacy(text: string): Result<ParsedAddressLegacy> {
       matches.ward = info(c);
       consumed.add(i);
       if (!district) {
+        const same = c.filter((x) => x.score === c[0]!.score);
+        wardMatches = same.flatMap((x) => {
+          const d = province.districts.find((dd) => dd.wards.includes(x.item));
+          return d ? [{ ward: x.item, district: d }] : [];
+        });
         const d = province.districts.find((dd) => dd.wards.includes(ward!));
         if (d) {
           district = d;
+          districtInferred = true;
           matches.district = { score: 0.8, via: 'alias' };
         }
       }
@@ -309,7 +321,12 @@ export function parseAddressLegacy(text: string): Result<ParsedAddressLegacy> {
     }
   }
   const street = parts.filter((_, i) => !consumed.has(i)).join(', ') || undefined;
-  return finishLegacy(province, district, ward, street, matches, warnings);
+  const res = finishLegacy(province, district, ward, street, matches, warnings);
+  if (res.ok && districtInferred) {
+    res.districtInferred = true;
+    res.wardMatches = wardMatches;
+  }
+  return res;
 }
 
 function finishLegacy(

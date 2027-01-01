@@ -419,6 +419,8 @@ export function createServer(options?: ToolOptions): McpServer {
           fullName: c.ward.fullName,
           province: c.province.fullName,
           isDefault: c.isDefault,
+          oldWard: c.old?.ward.fullName,
+          oldDistrict: c.old?.district.fullName,
         })),
         confidence: r.confidence,
         warnings: r.warnings,

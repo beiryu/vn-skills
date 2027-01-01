@@ -136,6 +136,50 @@
     ],
     "convertAddress": [
       {
+        "name": "old ward unique in province, no district",
+        "input": "Phúc Xá, Hà Nội",
+        "expected": {
+          "ok": true,
+          "mappingType": "merged",
+          "old": { "district": { "fullName": "Quận Ba Đình" } },
+          "new": { "ward": { "fullName": "Phường Hồng Hà" }, "province": { "code": "01" } }
+        }
+      },
+      {
+        "name": "same old ward with its district",
+        "input": "Phúc Xá, Ba Đình, Hà Nội",
+        "expected": {
+          "ok": true,
+          "mappingType": "merged",
+          "old": { "district": { "fullName": "Quận Ba Đình" } },
+          "new": { "ward": { "fullName": "Phường Hồng Hà" }, "province": { "code": "01" } }
+        }
+      },
+      {
+        "name": "ambiguous old ward name lists candidates",
+        "input": "Chương Dương, Hà Nội",
+        "expected": {
+          "ok": true,
+          "new": { "ward": { "fullName": "Phường Hồng Hà" } },
+          "candidates": [
+            {
+              "ward": { "fullName": "Phường Hồng Hà" },
+              "isDefault": true,
+              "old": { "district": { "fullName": "Quận Hoàn Kiếm" } }
+            },
+            {
+              "ward": { "fullName": "Xã Chương Dương" },
+              "old": { "district": { "fullName": "Huyện Thường Tín" } }
+            }
+          ]
+        }
+      },
+      {
+        "name": "new-style address stays unchanged",
+        "input": "12 Nguyễn Huệ, Phường Sài Gòn, Thành phố Hồ Chí Minh",
+        "expected": { "ok": true, "mappingType": "already-new", "new": { "ward": { "fullName": "Phường Sài Gòn" } } }
+      },
+      {
         "name": "Bến Nghé, Q.1 -> Phường Sài Gòn",
         "input": "12 Nguyễn Huệ, P. Bến Nghé, Q.1, TP.HCM",
         "expected": {
