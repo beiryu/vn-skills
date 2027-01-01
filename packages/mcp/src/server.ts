@@ -120,7 +120,14 @@ const OFFLINE_READ_ONLY = {
 export function createServer(options?: ToolOptions): McpServer {
   const filter = createToolFilter(options);
   const server = new McpServer(
-    { name: 'vn-skills', version: VERSION },
+    {
+      name: 'vn-skills',
+      title: 'vn-skills',
+      description:
+        'Offline Vietnam toolkit for AI agents: VietQR, e-invoices, 34-province addresses and more.',
+      websiteUrl: 'https://github.com/beiryu/vn-skills',
+      version: VERSION,
+    },
     { instructions: SERVER_INSTRUCTIONS },
   );
   const registerTool: McpServer['registerTool'] = (name, config, cb) => {

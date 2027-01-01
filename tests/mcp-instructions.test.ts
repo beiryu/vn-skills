@@ -68,3 +68,17 @@ describe('MCP initialize instructions', () => {
     await client.close();
   });
 });
+
+describe('MCP serverInfo', () => {
+  it('includes title and websiteUrl', async () => {
+    const client = await connect();
+    const info = client.getServerVersion();
+    expect(info?.name).toBeTruthy();
+    expect(info?.version).toBeTruthy();
+    expect(info).toMatchObject({
+      title: 'vn-skills',
+      websiteUrl: 'https://github.com/beiryu/vn-skills',
+    });
+    await client.close();
+  });
+});
