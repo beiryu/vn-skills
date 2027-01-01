@@ -255,6 +255,26 @@ describe('vn-skills CLI', () => {
     expect(bad.code).not.toBe(0);
     expect(bad.json()).toMatchObject({ ok: false, error: { code: 'OUT_OF_RANGE' } });
   });
+  it('holidays year --format nager', () => {
+    const r = run(['holidays', 'year', '2026', '--format', 'nager']);
+    expect(r.code).toBe(0);
+    const arr = JSON.parse(r.out) as Array<{ date: string; countryCode: string }>;
+    const y = run(['holidays', 'year', '2026', '--json']).json();
+    expect(arr.map((h) => h.date)).toEqual(
+      (y.daysOff as Array<{ date: string }>).map((d) => d.date),
+    );
+    expect(arr.every((h) => h.countryCode === 'VN')).toBe(true);
+    expect(run(['holidays', 'year', '2026', '--format', 'xml']).code).toBe(1);
+    const bad = run(['holidays', 'year', '1999', '--format', 'nager', '--json']);
+    expect(bad.code).toBe(1);
+    expect(bad.json()).toMatchObject({ ok: false, error: { code: 'OUT_OF_RANGE' } });
+    const plain = run(['holidays', 'year', '1999', '--format', 'nager']);
+    expect(plain.code).toBe(1);
+    const base = run(['holidays', 'year', '1999']);
+    expect(plain.code).toBe(base.code);
+    expect(plain.out).toBe(base.out);
+    expect(plain.err).toBe(base.err);
+  });
   it('holidays ics --out writes the file', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'vn-skills-')), 'nghi-le.ics');
     const r = run(['holidays', 'ics', '2026', '--out', file]);

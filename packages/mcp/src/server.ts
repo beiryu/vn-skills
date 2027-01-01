@@ -59,6 +59,7 @@ import {
   exampleInvoice,
   holidays,
   holidaysToICS,
+  holidaysToNager,
   publicHolidays,
   isWorkingDay,
   addWorkingDays,
@@ -896,9 +897,13 @@ export function createServer(options?: ToolOptions): McpServer {
       annotations: OFFLINE_READ_ONLY,
       description:
         'Official days off for public-sector staff in a year (2023-2199): Tết Dương lịch, Tết Âm lịch, Giỗ Tổ Hùng Vương, 30/4, 1/5, Quốc khánh, Ngày Văn hóa Việt Nam 24/11 (from 2026), with nghỉ bù and swapped working Saturdays from the Government notice. Unannounced years return the statutory days, announced: false and the pending Tết / National Day days.',
-      inputSchema: { year: z.number().int() },
+      inputSchema: { year: z.number().int(), format: z.enum(['default', 'nager']).optional() },
     },
-    async ({ year }) => {
+    async ({ year, format }) => {
+      if (format === 'nager') {
+        const n = holidaysToNager(year);
+        return n.ok ? json(n.holidays) : json(n, true);
+      }
       const r = publicHolidays(year);
       return r.ok ? json(r) : json(r, true);
     },

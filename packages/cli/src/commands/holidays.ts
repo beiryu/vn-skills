@@ -4,6 +4,7 @@ import {
   addWorkingDays,
   countWorkingDays,
   holidaysToICS,
+  holidaysToNager,
   isWorkingDay,
   parseDateInput,
   publicHolidays,
@@ -22,7 +23,19 @@ export function registerHolidays(program: Command): void {
     .description(
       'Days off of a year: the announced schedule, or the statutory days if not announced',
     )
-    .action((year: string, _o, c: Command) => {
+    .option('--format <format>', 'default | nager (Nager.Date PublicHoliday JSON array)', 'default')
+    .action((year: string, o: { format: string }, c: Command) => {
+      if (o.format !== 'default' && o.format !== 'nager')
+        failExit(c, {
+          code: 'INVALID_FORMAT',
+          message: `Unknown format "${o.format}"`,
+          hint: 'Use default or nager',
+        });
+      if (o.format === 'nager') {
+        const n = holidaysToNager(Number(year));
+        if (!n.ok) failExit(c, n.error);
+        return printJson(n.holidays);
+      }
       const r = publicHolidays(Number(year));
       if (!r.ok) failExit(c, r.error);
       if (wantsJson(c)) return printJson(r);
