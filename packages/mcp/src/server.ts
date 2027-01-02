@@ -52,6 +52,7 @@ import {
   taxIdCheckDigitResult,
   lookupProvince,
   formerUnits,
+  parseParcelRef,
   provincesList,
   provinceInfo,
   provinceByCode,
@@ -1123,6 +1124,21 @@ export function createServer(options?: ToolOptions): McpServer {
     },
     async ({ ward, province }) => {
       const r = formerUnits(ward, { province });
+      return json(r, !r.ok);
+    },
+  );
+
+  registerTool(
+    'vn_address_parcel',
+    {
+      title: 'Read a land-certificate parcel line',
+      description:
+        'Read a sổ đỏ parcel line such as "Thửa đất số 91, tờ bản đồ số 32, xã …, huyện …, tỉnh …": returns the sheet (tờ) and parcel (thửa) numbers, a labelled parcel code as written (never decoded), and the old address converted to the 2025 layout. Does not look up parcels or zoning.',
+      inputSchema: { text: z.string().describe('Parcel line with the old address') },
+      annotations: OFFLINE_READ_ONLY,
+    },
+    async ({ text }) => {
+      const r = parseParcelRef(text);
       return json(r, !r.ok);
     },
   );

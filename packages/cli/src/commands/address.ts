@@ -8,6 +8,7 @@ import {
   lookupProvince,
   provincesList,
   parseAddress,
+  parseParcelRef,
   searchWards,
   type ConvertInput,
 } from '@vn-skills/core';
@@ -368,6 +369,20 @@ export function registerAddress(program: Command): void {
             `  ${f.ward.code}  ${f.ward.fullName}, ${f.district.fullName}, ${f.province.fullName}${split}\n`,
           );
         }
+      }
+    });
+
+  cmd
+    .command('parcel <text...>')
+    .description('Read a land-certificate line ("tờ 32 thửa 91, xã …") and convert its old address')
+    .action((words: string[], _o, c: Command) => {
+      const r = parseParcelRef(words.join(' '));
+      if (!r.ok) failExit(c, r.error);
+      if (wantsJson(c)) printJson(r);
+      else {
+        process.stdout.write(`sheet: ${r.sheet ?? '-'}  parcel: ${r.parcel ?? '-'}\n`);
+        if (r.parcelCode) process.stdout.write(`parcel code: ${r.parcelCode}\n`);
+        if (r.address) process.stdout.write(`${r.address.new.formatted}\n`);
       }
     });
 
