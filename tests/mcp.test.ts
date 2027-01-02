@@ -102,6 +102,7 @@ describe('vn-skills MCP server', () => {
         'vn_address_convert',
         'vn_address_convert_batch',
         'vn_address_history',
+        'vn_address_parcel',
         'vn_address_search_wards',
         'vn_tax_id_validate',
         'vn_tax_id_validate_batch',

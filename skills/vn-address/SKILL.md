@@ -1,6 +1,6 @@
 ---
 name: vn-address
-description: Parse, normalise and convert Vietnamese addresses using the post-01/07/2025 administrative structure (34 provinces, 3,321 wards, no districts) with fuzzy matching for missing diacritics and abbreviations (TP.HCM, Q.1, P. Bến Nghé). Converts old addresses (63 tỉnh, quận/huyện) to the new 2-level structure via the official old→new ward mapping. Use for "địa chỉ mới sau sáp nhập", "schema.org", "JSON-LD", "địa chỉ website", "chuyển đổi địa chỉ", "đổi địa chỉ cũ sang mới", "chuyển hàng loạt địa chỉ", "file CSV địa chỉ", "tỉnh nào sau sáp nhập", address validation, shipping/e-commerce forms, or when the user mentions phường/xã/tỉnh.
+description: Parse, normalise and convert Vietnamese addresses using the post-01/07/2025 administrative structure (34 provinces, 3,321 wards, no districts) with fuzzy matching for missing diacritics and abbreviations (TP.HCM, Q.1, P. Bến Nghé). Converts old addresses (63 tỉnh, quận/huyện) to the new 2-level structure via the official old→new ward mapping. Use for "địa chỉ mới sau sáp nhập", "schema.org", "JSON-LD", "địa chỉ website", "chuyển đổi địa chỉ", "đổi địa chỉ cũ sang mới", "chuyển hàng loạt địa chỉ", "file CSV địa chỉ", "tỉnh nào sau sáp nhập", "sổ đỏ", "thửa đất", "tờ bản đồ", address validation, shipping/e-commerce forms, or when the user mentions phường/xã/tỉnh.
 license: MIT
 compatibility: Requires Node.js 22+ (runs npx -y @vn-skills/cli). Data is bundled; no network.
 metadata:
@@ -75,6 +75,12 @@ Inside this repo use `pnpm vn-skills` instead of `npx -y @vn-skills/cli`. Output
 
    ```bash
    npx -y @vn-skills/cli address history "Phường Sài Gòn" -p "Hồ Chí Minh"
+   ```
+
+6. **Land-certificate parcel line** ("sổ đỏ", "thửa đất", "tờ bản đồ"): `address parcel "<text>"` reads `tờ … thửa …` (either order, with or without `số`/`bản đồ`/`đất`, accents optional; `tổ 5` is a neighbourhood group, not a sheet) and converts the rest of the line as an old address. Returns `sheet`, `parcel`, `parcelCode`, `address` (`null` when nothing is left or it does not convert) and `rest`. A labelled `mã thửa` is passed through as written and never decoded. vn-skills does not look up parcels or zoning. Errors: `EMPTY`, `NOT_FOUND` (no sheet or parcel number). MCP: `vn_address_parcel` (`{ text }`).
+
+   ```bash
+   npx -y @vn-skills/cli address parcel "Thửa đất số 91, tờ bản đồ số 32, P. Bến Nghé, Q.1, TP.HCM"
    ```
 
 MCP: when the client supports elicitation, `vn_address_convert` asks the user to pick the new ward for a `divided` address and returns `chosenBy` (`user` or `default`).

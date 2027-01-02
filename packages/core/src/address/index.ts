@@ -119,3 +119,4 @@ export function formatAddress(parts: {
 }
 export { toPostalAddress, type PostalAddress } from './postal.js';
 export { formerUnits, type FormerUnit, type FormerUnitsResult } from './history.js';
+export { parseParcelRef, type ParcelRef } from './parcel.js';

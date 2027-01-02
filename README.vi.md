@@ -112,21 +112,21 @@ Hoặc trong cấu hình MCP bất kỳ:
 { "mcpServers": { "vn-skills": { "command": "npx", "args": ["-y", "@vn-skills/mcp"] } } }
 ```
 
-Server cung cấp 41 tool, nhóm theo skill. Mọi tool đều được khai báo chỉ đọc và offline (`readOnlyHint: true`, `openWorldHint: false`).
+Server cung cấp 42 tool, nhóm theo skill. Mọi tool đều được khai báo chỉ đọc và offline (`readOnlyHint: true`, `openWorldHint: false`).
 
-| Skill              | Tool                                                                                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vietqr`           | `vietqr_build`, `vietqr_parse`, `vietqr_decode`, `vietqr_banks`                                                                                                      |
-| `vn-address`       | `vn_address_parse`, `vn_address_convert`, `vn_address_convert_batch`, `vn_address_search_wards`, `vn_address_history`, `vn_address_provinces`, `vn_address_province` |
-| `vn-tax-id`        | `vn_tax_id_validate`, `vn_tax_id_validate_batch`, `vn_tax_id_check_digit`                                                                                            |
-| `vn-id`            | `vn_id_parse`, `vn_id_parse_batch`                                                                                                                                   |
-| `vn-phone`         | `vn_phone`, `vn_phone_parse_batch`                                                                                                                                   |
-| `vn-holidays`      | `vn_holidays_year`, `vn_holidays_ics`, `vn_holidays_is_working_day`, `vn_holidays_add_working_days`, `vn_holidays_count_working_days`                                |
-| `vn-money-words`   | `vn_money_to_words`, `vn_money_parse`, `vn_text_speech_normalize`                                                                                                    |
-| `vn-lunar`         | `vn_lunar_from_solar`, `vn_lunar_to_solar`, `vn_lunar_month`, `vn_lunar_ics`, `vn_lunar_parse_date`, `vn_lunar_holidays`, `vn_lunar_tet`, `vn_lunar_canchi`          |
-| `vn-einvoice`      | `vn_einvoice_validate`, `vn_einvoice_totals`, `vn_einvoice_vat`, `vn_einvoice_mock_issue`, `vn_einvoice_example`                                                     |
-| `vn-name`          | `vn_name`                                                                                                                                                            |
-| `vn-number-format` | `vn_number_format`                                                                                                                                                   |
+| Skill              | Tool                                                                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vietqr`           | `vietqr_build`, `vietqr_parse`, `vietqr_decode`, `vietqr_banks`                                                                                                                           |
+| `vn-address`       | `vn_address_parse`, `vn_address_convert`, `vn_address_convert_batch`, `vn_address_search_wards`, `vn_address_history`, `vn_address_parcel`, `vn_address_provinces`, `vn_address_province` |
+| `vn-tax-id`        | `vn_tax_id_validate`, `vn_tax_id_validate_batch`, `vn_tax_id_check_digit`                                                                                                                 |
+| `vn-id`            | `vn_id_parse`, `vn_id_parse_batch`                                                                                                                                                        |
+| `vn-phone`         | `vn_phone`, `vn_phone_parse_batch`                                                                                                                                                        |
+| `vn-holidays`      | `vn_holidays_year`, `vn_holidays_ics`, `vn_holidays_is_working_day`, `vn_holidays_add_working_days`, `vn_holidays_count_working_days`                                                     |
+| `vn-money-words`   | `vn_money_to_words`, `vn_money_parse`, `vn_text_speech_normalize`                                                                                                                         |
+| `vn-lunar`         | `vn_lunar_from_solar`, `vn_lunar_to_solar`, `vn_lunar_month`, `vn_lunar_ics`, `vn_lunar_parse_date`, `vn_lunar_holidays`, `vn_lunar_tet`, `vn_lunar_canchi`                               |
+| `vn-einvoice`      | `vn_einvoice_validate`, `vn_einvoice_totals`, `vn_einvoice_vat`, `vn_einvoice_mock_issue`, `vn_einvoice_example`                                                                          |
+| `vn-name`          | `vn_name`                                                                                                                                                                                 |
+| `vn-number-format` | `vn_number_format`                                                                                                                                                                        |
 
 Để tiết kiệm token ngữ cảnh, chỉ nạp một số nhóm: `--toolsets <nhóm>` (tên skill ở trên, hoặc `all`, mặc định) và `--tools <tên>` (thêm từng tool lẻ). Prompt và resource của nhóm không có tool nào được bật sẽ bị ẩn. Biến môi trường thay thế: `VN_SKILLS_TOOLSETS` và `VN_SKILLS_TOOLS` (cờ lệnh ưu tiên hơn). Tên không hợp lệ làm server dừng ngay khi khởi động. Dùng được với stdio, `--http` và `--rest` (`/openapi.json` chỉ liệt kê tool đã bật).
 

@@ -14,6 +14,7 @@ export const TOOL_GROUPS: Record<string, string> = {
   vn_address_search_wards: 'vn-address',
   vn_address_provinces: 'vn-address',
   vn_address_history: 'vn-address',
+  vn_address_parcel: 'vn-address',
   vn_address_province: 'vn-address',
   vn_tax_id_validate_batch: 'vn-tax-id',
   vn_tax_id_validate: 'vn-tax-id',
