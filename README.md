@@ -159,7 +159,7 @@ Read-only data that clients can attach without a tool call (all `application/jso
 
 ### MCP client setup
 
-Requires Node.js 22+. Each client has its own file and shape; check the linked docs for the exact location.
+Requires Node.js 22+. Each client has its own file and shape; check the linked docs for the exact location. `vn-skills mcp config --client <claude-code|claude-desktop|cursor|vscode|codex|generic>` prints the snippet below pinned to the current version (`--no-pin`, `--toolsets`, `--tools`, `--write [file]`, `--force`; `--list` shows the clients). The manual snippets stay valid.
 
 **[Claude Code](https://docs.claude.com/en/docs/claude-code/mcp):**
 

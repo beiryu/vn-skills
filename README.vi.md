@@ -155,7 +155,7 @@ Dữ liệu chỉ đọc mà client có thể đính kèm không cần gọi too
 
 ### Cài đặt MCP theo client
 
-Cần Node.js 22+. Mỗi client dùng file và cấu trúc riêng; xem tài liệu được liên kết để biết đúng vị trí file.
+Cần Node.js 22+. Mỗi client dùng file và cấu trúc riêng; xem tài liệu được liên kết để biết đúng vị trí file. Lệnh `vn-skills mcp config --client <claude-code|claude-desktop|cursor|vscode|codex|generic>` in đoạn cấu hình bên dưới, ghim theo phiên bản hiện tại (`--no-pin`, `--toolsets`, `--tools`, `--write [file]`, `--force`; `--list` liệt kê client). Các đoạn thủ công vẫn dùng được.
 
 **[Claude Code](https://docs.claude.com/en/docs/claude-code/mcp):**
 
