@@ -141,6 +141,8 @@ npx -y @vn-skills/mcp --toolsets vn-lunar --tools vietqr_parse
 
 Printable card (bank, account, amount in words) as SVG: `vn-skills vietqr build --bank VCB --account 0011001234567 --amount 500000 --template card -o card.svg`
 
+Shop or bank logo in the card header (PNG or SVG you supply; you are responsible for the right to use it; vn-skills ships no bank or NAPAS logos): `vn-skills vietqr build --bank VCB --account 0011001234567 --template card --logo logo.png -o card.svg`
+
 Shop logo in the middle of the QR (PNG, needs `-o`): `vn-skills vietqr build --bank VCB --account 0011001234567 --amount 500000 --logo logo.png -o qr.png`
 
 MCP Apps hosts (Claude, ChatGPT, VS Code, …) show VietQR results (built with `image: true`) as an inline VietQR card with bank, account, amount and copy buttons; other clients see the usual JSON and image.

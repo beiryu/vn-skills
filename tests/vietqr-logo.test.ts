@@ -156,27 +156,16 @@ describe('vietqr build --logo', () => {
     expect(e2.code).toBe('LOGO_READ_ERROR');
     expect(existsSync(out)).toBe(false);
   });
-  it('--logo with --template returns INVALID_OPTION', () => {
+  it('--logo with --template writes a card with the logo in the header', () => {
     const out = join(dir, 't.svg');
-    const e = errOf(
-      run([
-        ...base,
-        '--logo',
-        logoFile('t.png', 10, 10),
-        '--template',
-        'card',
-        '-o',
-        out,
-        '--json',
-      ]),
-    );
-    expect(e.code).toBe('INVALID_OPTION');
-    expect(e.hint).toBeTruthy();
+    const r = run([...base, '--logo', logoFile('t.png', 10, 10), '--template', 'card', '-o', out]);
+    expect(r.code).toBe(0);
+    expect(readFileSync(out, 'utf8')).toContain('data:image/png;base64,');
   });
 });
 
 describe('vietqr build --logo with --template', () => {
-  it('returns INVALID_OPTION for a .png output too', () => {
+  it('returns UNSUPPORTED_FORMAT for a .png output', () => {
     const r = run([
       ...base,
       '--logo',
@@ -187,6 +176,6 @@ describe('vietqr build --logo with --template', () => {
       join(dir, 'x.png'),
       '--json',
     ]);
-    expect(errOf(r).code).toBe('INVALID_OPTION');
+    expect(errOf(r).code).toBe('UNSUPPORTED_FORMAT');
   });
 });

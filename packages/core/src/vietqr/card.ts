@@ -8,7 +8,15 @@ export interface VietQRCardOptions {
   /** Display text only; it is not part of the QR payload. */
   accountName?: string;
   thousand?: 'nghìn' | 'ngàn';
+  /**
+   * User-supplied logo drawn in the header line next to the bank name, never over the QR.
+   * `href` must be a base64 PNG or SVG data URL (max 256 KB decoded). width/height only shrink the box.
+   */
+  logo?: { href: string; width?: number; height?: number };
 }
+
+const MAX_LOGO_BYTES = 256 * 1024;
+const LOGO_HREF = /^data:image\/(?:png|svg\+xml);base64,([A-Za-z0-9+/]*={0,2})$/;
 
 export type VietQRCardInput = Result<BuildVietQRData> & { modules: boolean[][] };
 
@@ -73,6 +81,17 @@ export function renderVietQRCard(
   if (!Array.isArray(modules) || modules.length === 0 || !Array.isArray(modules[0]))
     return fail('INVALID_INPUT', 'modules must be a non-empty QR matrix');
 
+  if (opts.logo !== undefined) {
+    const m = typeof opts.logo.href === 'string' ? LOGO_HREF.exec(opts.logo.href) : null;
+    if (!m || !m[1])
+      return fail(
+        'INVALID_LOGO',
+        'logo.href must be a data:image/png or data:image/svg+xml base64 URL',
+      );
+    const logoBytes = Math.floor((m[1].length * 3) / 4) - (m[1].match(/=+$/)?.[0].length ?? 0);
+    if (logoBytes > MAX_LOGO_BYTES) return fail('INVALID_LOGO', 'logo is larger than 256 KB');
+  }
+
   const print = opts.template === 'print';
   const n = modules.length;
   const cell = print ? 12 : 8;
@@ -102,7 +121,7 @@ export function renderVietQRCard(
   );
   const height = pad + qrSize + rows.length * lineH + pad;
   const parts: string[] = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${FONT}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${FONT}">`,
     `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
   ];
   const ox = pad + QUIET * cell;
@@ -121,6 +140,19 @@ export function renderVietQRCard(
       `<text x="${width / 2}" y="${y}" font-size="${fs}" text-anchor="middle" fill="#000000"${l.bold ? ' font-weight="bold"' : ''}>${esc(l.text)}</text>`,
     );
   });
+  if (opts.logo) {
+    // Fit the box into the free space left of the centred first line, so rows and height never change.
+    const textW = (rows[0] ? [...rows[0].text].length : 0) * fs * EM_PER_CHAR_BOLD;
+    const free = Math.floor((width - textW) / 2 - pad - fs / 2);
+    const boxW = Math.max(1, Math.min(lineH * 2, free));
+    const w = Math.max(1, Math.min(boxW, opts.logo.width ?? boxW));
+    const h = Math.max(1, Math.min(lineH, opts.logo.height ?? lineH));
+    const ly = pad + qrSize + Math.round((lineH - h) / 2);
+    const href = esc(opts.logo.href);
+    parts.push(
+      `<image x="${pad}" y="${ly}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" href="${href}" xlink:href="${href}"/>`,
+    );
+  }
   parts.push('</svg>');
   return { ok: true, svg: parts.join(''), width, height };
 }

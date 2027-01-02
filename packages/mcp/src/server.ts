@@ -160,9 +160,15 @@ export function createServer(options?: ToolOptions): McpServer {
           .string()
           .optional()
           .describe('Account holder shown on the card (display only, not in the payload).'),
+        logo: z
+          .string()
+          .optional()
+          .describe(
+            'Logo for the card header as a data:image/png;base64 or data:image/svg+xml;base64 URL (max 256 KB). Used only with template; the caller must have the right to use it.',
+          ),
       },
     },
-    async ({ bank, account, amount, note, additionalData, image, template, accountName }) => {
+    async ({ bank, account, amount, note, additionalData, image, template, accountName, logo }) => {
       const r = buildVietQR({ bank, account, amount, note, additionalData });
       if (!r.ok) return json({ ok: false, error: r.error }, true);
       const data = {
@@ -185,7 +191,10 @@ export function createServer(options?: ToolOptions): McpServer {
           for (let x = 0; x < modules.size; x++) row.push(!!modules.get(x, y));
           rows.push(row);
         }
-        const c = renderVietQRCard({ ...r, modules: rows }, { template, accountName });
+        const c = renderVietQRCard(
+          { ...r, modules: rows },
+          { template, accountName, logo: logo ? { href: logo } : undefined },
+        );
         if (!c.ok) return json({ ok: false, error: c.error }, true);
         card = c.svg;
       }

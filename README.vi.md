@@ -137,6 +137,8 @@ npx -y @vn-skills/mcp --toolsets vn-lunar --tools vietqr_parse
 
 Thẻ QR để in (ngân hàng, số tài khoản, số tiền bằng chữ) dạng SVG: `vn-skills vietqr build --bank VCB --account 0011001234567 --amount 500000 --template card -o card.svg`
 
+Logo cửa hàng hoặc ngân hàng trên đầu thẻ (PNG hoặc SVG do bạn cung cấp; bạn chịu trách nhiệm về quyền sử dụng; vn-skills không kèm logo ngân hàng hay NAPAS): `vn-skills vietqr build --bank VCB --account 0011001234567 --template card --logo logo.png -o card.svg`
+
 Chèn logo cửa hàng vào giữa mã QR (PNG, cần `-o`): `vn-skills vietqr build --bank VCB --account 0011001234567 --amount 500000 --logo logo.png -o qr.png`
 
 Client hỗ trợ MCP Apps (Claude, ChatGPT, VS Code, …) hiển thị kết quả VietQR (tạo với `image: true`) dưới dạng thẻ VietQR gồm ngân hàng, số tài khoản, số tiền và nút sao chép; client khác vẫn thấy JSON và ảnh như cũ.

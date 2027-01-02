@@ -174,3 +174,66 @@ describe('renderVietQRCard', () => {
     expect(r).toMatchObject({ ok: false, error: { code: 'INVALID_INPUT' } });
   });
 });
+
+describe('renderVietQRCard logo option', () => {
+  const pngHref =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const svgHref = `data:image/svg+xml;base64,${Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+  ).toString('base64')}`;
+  const images = (svg: string) => svg.match(/<image\b[^>]*>/g) ?? [];
+
+  for (const [name, href] of [
+    ['png', pngHref],
+    ['svg', svgHref],
+  ] as const) {
+    for (const template of ['card', 'print'] as const) {
+      it(`${name} data URL appears as an <image> (${template})`, () => {
+        const svg = svgOf(card(withAmount, { template, logo: { href } }));
+        const imgs = images(svg);
+        expect(imgs).toHaveLength(1);
+        expect(imgs[0]).toContain(`href="${href}"`);
+        expect(imgs[0]).toContain(`xlink:href="${href}"`);
+      });
+    }
+  }
+
+  it('no <image> without a logo', () => {
+    expect(images(svgOf(card(withAmount, { template: 'card' })))).toHaveLength(0);
+  });
+
+  it.each([
+    'http://example.com/logo.png',
+    'https://example.com/logo.png',
+    'file:///etc/passwd',
+    'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+    'data:image/png,notbase64',
+    '',
+  ])('rejects href %s with INVALID_LOGO', (href) => {
+    const r = card(withAmount, { template: 'card', logo: { href } });
+    expect(r).toMatchObject({ ok: false, error: { code: 'INVALID_LOGO' } });
+  });
+
+  it('rejects a decoded logo larger than 256 KB', () => {
+    const big = Buffer.alloc(256 * 1024 + 1, 1).toString('base64');
+    const r = card(withAmount, {
+      template: 'card',
+      logo: { href: `data:image/png;base64,${big}` },
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: 'INVALID_LOGO' } });
+  });
+
+  it('keeps dimensions and QR rects unchanged with a logo', () => {
+    const a = card(withAmount, { template: 'card' });
+    const b = card(withAmount, {
+      template: 'card',
+      logo: { href: pngHref, width: 40, height: 40 },
+    });
+    expect(a.ok && b.ok).toBe(true);
+    if (a.ok && b.ok) {
+      expect([b.width, b.height]).toEqual([a.width, a.height]);
+      const rects = (s: string) => s.match(/<rect\b[^>]*>/g) ?? [];
+      expect(rects(b.svg)).toEqual(rects(a.svg));
+    }
+  });
+});
