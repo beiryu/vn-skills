@@ -182,7 +182,10 @@ export function registerVietqr(program: Command): void {
     .option('-o, --out <file>', 'write image: .png or .svg (also prints payload)')
     .option('--template <name>', 'render a printable card (card|print); needs an .svg --out')
     .option('--account-name <text>', 'account holder shown on the card (display only)')
-    .option('--logo <file>', 'PNG logo centred in the QR (needs --out; uses error correction H)')
+    .option(
+      '--logo <file>',
+      'PNG logo centred in the QR (needs --out; uses error correction H); with --template, a PNG/SVG logo in the card header',
+    )
     .option('--ascii', 'print the QR as ASCII art to the terminal')
     .option('--data-url', 'include a base64 PNG data URL in the JSON output')
     .option(BANKS_OPT, BANKS_DESC)
@@ -211,19 +214,13 @@ export function registerVietqr(program: Command): void {
           message: '--logo needs --out',
           hint: 'add -o qr.png or -o qr.svg',
         });
-      if (opts.logo && opts.template)
-        failExit(c, {
-          code: 'INVALID_OPTION',
-          message: '--logo cannot be combined with --template',
-          hint: 'use either --logo or --template',
-        });
       if (opts.template && opts.out && !String(opts.out).toLowerCase().endsWith('.svg'))
         failExit(c, {
           code: 'UNSUPPORTED_FORMAT',
           message: '--template only supports .svg output',
           hint: 'use .svg with --template',
         });
-      const ecl = opts.logo ? 'H' : 'M';
+      const ecl = opts.logo && !opts.template ? 'H' : 'M';
       /** 512 px QR at level H with the logo composited in; used for the PNG file and --data-url. */
       const pngWithLogo = async (lg: PNG): Promise<Buffer> => {
         const n = QRCode.create(r.payload, { errorCorrectionLevel: ecl }).modules.size;
@@ -240,9 +237,35 @@ export function registerVietqr(program: Command): void {
         compositeLogo(qr, lg, l);
         return PNG.sync.write(qr);
       };
+      let cardLogo: { href: string } | undefined;
+      if (opts.logo && opts.template) {
+        let buf: Buffer | undefined;
+        try {
+          buf = readFileSync(String(opts.logo));
+        } catch (e) {
+          failExit(c, {
+            code: 'LOGO_READ_ERROR',
+            message: `cannot read logo ${opts.logo}: ${e instanceof Error ? e.message : String(e)}`,
+            hint: 'pass an existing PNG or SVG file',
+          });
+        }
+        const isPng = buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        const isSvg = /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(
+          buf.toString('utf8', 0, 2048).replace(/^\uFEFF/, ''),
+        );
+        if (!isPng && !isSvg)
+          failExit(c, {
+            code: 'LOGO_READ_ERROR',
+            message: `logo ${opts.logo} is not a PNG or SVG image`,
+            hint: 'pass a .png or .svg file',
+          });
+        cardLogo = {
+          href: `data:image/${isPng ? 'png' : 'svg+xml'};base64,${buf.toString('base64')}`,
+        };
+      }
       let logo: PNG | undefined;
       let logoInfo: { width: number; height: number; scale: number } | undefined;
-      if (opts.logo) {
+      if (opts.logo && !opts.template) {
         try {
           logo = PNG.sync.read(readFileSync(String(opts.logo)));
         } catch (e) {
@@ -265,7 +288,7 @@ export function registerVietqr(program: Command): void {
           }
           const card = renderVietQRCard(
             { ...r, modules: rows },
-            { template: opts.template, accountName: opts.accountName },
+            { template: opts.template, accountName: opts.accountName, logo: cardLogo },
           );
           if (!card.ok) failExit(c, card.error);
           writeFileSync(file, card.svg);

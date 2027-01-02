@@ -124,6 +124,21 @@ describe('vn-skills CLI', () => {
     expect(bad.json()).toMatchObject({ ok: false, error: { code: 'UNSUPPORTED_FORMAT' } });
   });
 
+  it('vietqr build --template card --logo embeds the logo; non-image is an error', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vn-skills-'));
+    const base = ['vietqr', 'build', '--bank', 'VCB', '--account', '0011001234567'];
+    const logo = join(dir, 'logo.svg');
+    writeFileSync(logo, '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>');
+    const out = join(dir, 'card.svg');
+    const ok = run([...base, '--template', 'card', '--logo', logo, '-o', out, '--json']);
+    expect(ok.code).toBe(0);
+    expect(readFileSync(out, 'utf8')).toContain('<image');
+    const txt = join(dir, 'x.txt');
+    writeFileSync(txt, 'hello');
+    const bad = run([...base, '--template', 'card', '--logo', txt, '-o', out, '--json']);
+    expect(bad.json()).toMatchObject({ ok: false, error: { code: 'LOGO_READ_ERROR' } });
+  });
+
   it('vietqr build writes a scannable PNG whose payload parses back', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vn-skills-'));
     const file = join(dir, 'qr.png');

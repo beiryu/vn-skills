@@ -204,6 +204,22 @@ describe('vn-skills MCP server', () => {
     const plain = text(await client.callTool({ name: 'vietqr_build', arguments: args }));
     expect(plain.card).toBeUndefined();
   });
+  it('vietqr_build with template and logo embeds the logo; bad logo is an error', async () => {
+    const args = { bank: 'VCB', account: '0011001234567', template: 'card' };
+    const href = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64')}`;
+    const ok = text(
+      await client.callTool({ name: 'vietqr_build', arguments: { ...args, logo: href } }),
+    );
+    expect(ok.ok).toBe(true);
+    expect(String(ok.card)).toContain(`href="${href}"`);
+    const bad = text(
+      await client.callTool({
+        name: 'vietqr_build',
+        arguments: { ...args, logo: 'http://example.com/a.png' },
+      }),
+    );
+    expect(bad).toMatchObject({ ok: false, error: { code: 'INVALID_LOGO' } });
+  });
   it('vietqr_build returns payload and image', async () => {
     const r = await client.callTool({
       name: 'vietqr_build',

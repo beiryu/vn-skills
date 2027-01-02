@@ -85,7 +85,7 @@ The MCP `vietqr_build` tool returns the same SVG as `card` when `template` is se
 
 ## Shop logo
 
-For "chèn logo cửa hàng vào giữa mã QR", add `--logo logo.png` (PNG only; needs `-o`; not with `--template`). The QR is built at error-correction level H and the logo is centred on a white plate of at most 22% of the QR side. Errors: `LOGO_NEEDS_OUT`, `LOGO_READ_ERROR`, `INVALID_OPTION`. Always test-scan the printed result with a banking app before using it.
+For "chèn logo cửa hàng vào giữa mã QR", add `--logo logo.png` (PNG only; needs `-o`). The QR is built at error-correction level H and the logo is centred on a white plate of at most 22% of the QR side. Errors: `LOGO_NEEDS_OUT`, `LOGO_READ_ERROR`, `INVALID_OPTION`. With `--template card|print`, `--logo logo.png|logo.svg` instead puts the logo in the card header beside the bank name (never over the QR); MCP `vietqr_build` takes a `logo` data URL (PNG/SVG base64, max 256 KB), core error `INVALID_LOGO`. The user supplies the logo and is responsible for the right to use it; vn-skills ships no bank or NAPAS logos. Always test-scan the printed result with a banking app before using it.
 
 ```bash
 npx -y @vn-skills/cli vietqr build --bank VCB --account 0011001234567 --amount 500000 --logo logo.png -o qr.png
