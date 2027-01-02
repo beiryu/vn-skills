@@ -12,6 +12,7 @@ import { registerEinvoice } from './commands/einvoice.js';
 import { registerPhone } from './commands/phone.js';
 import { registerHolidays } from './commands/holidays.js';
 import { registerInstall } from './commands/install.js';
+import { registerMcp } from './commands/mcp.js';
 
 // A reader that closes early (`| head`) is not an error: stop quietly like other Unix tools.
 process.stdout.on('error', (err: NodeJS.ErrnoException) => {
@@ -43,6 +44,7 @@ registerEinvoice(program);
 registerPhone(program);
 registerHolidays(program);
 registerInstall(program);
+registerMcp(program);
 
 // Commander reads "-5" as an option; move a negative `money words` amount behind `--`.
 function moveNegativeMoneyAmount(argv: string[]): string[] {
